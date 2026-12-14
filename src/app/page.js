@@ -4,29 +4,29 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const initialProducts = [
-  // 1. FLORIST
+  // 1. FLORIST (4 Sub-Kategori dari Folder Drive)
   { 
     id: 'FL-001', 
     category: 'florist', 
-    sub: 'Soft & Romantic', 
+    sub: 'Fresh Flower Bouquet', 
     name: 'Moyo Rose Fresh Bouquet', 
     price: 150000, 
-    desc: 'Buket bunga mawar segar dipadu dedaunan estetik.', 
+    desc: 'Buket bunga mawar segar pilihan dipadu dedaunan estetik.', 
     img: '/florist.jpg' 
   },
   { 
     id: 'FL-002', 
     category: 'florist', 
-    sub: 'Pure & Elegant', 
+    sub: 'Buket Artificial', 
     name: 'Buket Mawar Artificial Premium', 
     price: 125000, 
-    desc: 'Buket bunga tiruan awet tahan lama dengan pita satin.', 
+    desc: 'Buket bunga tiruan awet tahan lama dengan balutan pita satin.', 
     img: '/florist.jpg' 
   },
   { 
     id: 'FL-003', 
     category: 'florist', 
-    sub: 'Luxury Arrangement', 
+    sub: 'Bloombox', 
     name: 'Bloombox Fresh & Artificial', 
     price: 220000, 
     desc: 'Rangkaian bunga elegan dalam kotak eksklusif AWINA.', 
@@ -35,10 +35,10 @@ const initialProducts = [
   { 
     id: 'FL-004', 
     category: 'florist', 
-    sub: 'Thoughtful Gift', 
-    name: 'Parcel Bunga & Momen Spesial', 
+    sub: 'Parcel', 
+    name: 'Parcel Bunga & Hadiah Spesial', 
     price: 300000, 
-    desc: 'Kombinasi bunga cantik dengan pilihan snack/gift.', 
+    desc: 'Kombinasi rangkaian bunga cantik dengan pilihan bingkisan.', 
     img: '/florist.jpg' 
   },
 
@@ -46,8 +46,8 @@ const initialProducts = [
   { 
     id: 'BD-001', 
     category: 'board', 
-    sub: 'Fresh Floral Board', 
-    name: 'Karangan Bunga Papan Fresh', 
+    sub: 'Papan Ucapan Fresh', 
+    name: 'Karangan Bunga Papan Fresh Flower', 
     price: 300000, 
     desc: 'Papan ucapan selamat/duka cita ukuran 1.2m x 2m bunga segar.', 
     img: '/board.jpg' 
@@ -55,28 +55,28 @@ const initialProducts = [
   { 
     id: 'BD-002', 
     category: 'board', 
-    sub: 'Artificial Board', 
+    sub: 'Papan Ucapan Artificial', 
     name: 'Karangan Bunga Papan Artificial', 
     price: 275000, 
-    desc: 'Papan ucapan berbahan bunga awet tahan cuaca.', 
+    desc: 'Papan ucapan berbahan bunga awet tahan segala cuaca.', 
     img: '/board.jpg' 
   },
   { 
     id: 'BD-003', 
     category: 'board', 
-    sub: 'Modern Acrylic', 
+    sub: 'Papan Akrilik & Standing', 
     name: 'Papan Akrilik Ucapan Modern', 
     price: 250000, 
-    desc: 'Standing board akrilik bening transparan estetik.', 
+    desc: 'Standing board akrilik bening transparan bergaya minimalis.', 
     img: '/board.jpg' 
   },
   { 
     id: 'BD-004', 
     category: 'board', 
-    sub: 'Custom Plaque', 
+    sub: 'Plakat Custom', 
     name: 'Plakat Akrilik Made by Request', 
     price: 175000, 
-    desc: 'Plakat penghargaan dan kenang-kenangan custom.', 
+    desc: 'Plakat penghargaan dan kenang-kenangan custom sesuai desain.', 
     img: '/board.jpg' 
   },
 
@@ -84,19 +84,19 @@ const initialProducts = [
   { 
     id: 'SE-001', 
     category: 'seserahan', 
-    sub: 'Acrylic Box', 
+    sub: 'Box Seserahan', 
     name: 'Sewa & Hias Box Akrilik Seserahan', 
     price: 75000, 
-    desc: 'Sewa baki akrilik bening tebal hias bunga premium.', 
+    desc: 'Sewa baki akrilik bening tebal dengan hiasan bunga premium.', 
     img: '/seserahan.jpg' 
   },
   { 
     id: 'SE-002', 
     category: 'seserahan', 
-    sub: 'Exclusive Collection', 
+    sub: 'Bingkai Mahar', 
     name: 'Koleksi Bingkai Mahar Pernikahan', 
     price: 350000, 
-    desc: 'Hiasan mahar uang/logam mulia berbagai variasi frame.', 
+    desc: 'Hiasan mahar uang/logam mulia dengan berbagai pilihan frame.', 
     img: '/seserahan.jpg',
     gallery: [
       { name: 'Model Akrilik 3D Transparan', img: '/seserahan.jpg', desc: 'Frame bening akrilik tebal hias bunga rustik' },
@@ -107,16 +107,16 @@ const initialProducts = [
   { 
     id: 'SE-003', 
     category: 'seserahan', 
-    sub: 'Event Decoration', 
+    sub: 'Dekorasi Momen', 
     name: 'Paket Dekorasi Hantaran & Lamaran', 
     price: 500000, 
-    desc: 'Penataan dan dekorasi lengkap sudut hantaran.', 
+    desc: 'Penataan dan dekorasi lengkap sudut acara lamaran/akad.', 
     img: '/seserahan.jpg' 
   },
   { 
     id: 'SE-004', 
     category: 'seserahan', 
-    sub: 'Wedding Car', 
+    sub: 'Hias Mobil Pengantin', 
     name: 'Penyewaan & Hiasan Mobil Pengantin', 
     price: 200000, 
     desc: 'Rangkaian bunga segar/artificial khusus kap mobil pengantin.', 
@@ -127,7 +127,7 @@ const initialProducts = [
   { 
     id: 'ST-001', 
     category: 'studio', 
-    sub: 'Studio Session', 
+    sub: 'Mini Studio Session', 
     name: 'Paket Foto Graduation / Wisuda', 
     price: 350000, 
     desc: 'Sesi foto indoor 30 menit, cetak 10R + frame, file HD.', 
@@ -136,13 +136,20 @@ const initialProducts = [
   { 
     id: 'ST-002', 
     category: 'studio', 
-    sub: 'Studio Session', 
+    sub: 'Mini Studio Session', 
     name: 'Paket Foto Prewedding / Portrait', 
     price: 450000, 
-    desc: 'Sesi studio foto berstandar sinematik lighting.', 
+    desc: 'Sesi studio foto berstandar pencahayaan sinematik.', 
     img: '/studio.jpg' 
   }
 ];
+
+const subCategoryMap = {
+  florist: ['Semua', 'Fresh Flower Bouquet', 'Buket Artificial', 'Bloombox', 'Parcel'],
+  board: ['Semua', 'Papan Ucapan Fresh', 'Papan Ucapan Artificial', 'Papan Akrilik & Standing', 'Plakat Custom'],
+  seserahan: ['Semua', 'Box Seserahan', 'Bingkai Mahar', 'Dekorasi Momen', 'Hias Mobil Pengantin'],
+  studio: ['Semua', 'Mini Studio Session']
+};
 
 export default function Home() {
   const [cart, setCart] = useState([]);
@@ -150,10 +157,19 @@ export default function Home() {
   const [selectedArea, setSelectedArea] = useState('0');
   const [notes, setNotes] = useState('');
   const [activeTab, setActiveTab] = useState('all');
+  const [activeSubTab, setActiveSubTab] = useState('Semua');
   const [activeNav, setActiveNav] = useState('home');
 
   const [detailProduct, setDetailProduct] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(0);
+
+  const whatsappNumber = '6281916801907';
+  const whatsappDisplay = '081916801907';
+
+  const handleTabChange = (catId) => {
+    setActiveTab(catId);
+    setActiveSubTab('Semua');
+  };
 
   const addToCart = (product, variantName = null) => {
     const itemToAdd = {
@@ -173,10 +189,10 @@ export default function Home() {
     setIsCartOpen(true);
   };
 
-  const changeQty = (id, delta) => {
+  const changeQty = (index, delta) => {
     setCart((prev) =>
       prev
-        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+        .map((item, idx) => (idx === index ? { ...item, qty: item.qty + delta } : item))
         .filter((item) => item.qty > 0)
     );
   };
@@ -227,12 +243,14 @@ export default function Home() {
     msg += `\n🚚 *Ongkir:* ${isOnlyStudioService ? 'Rp 0 (Sesi Foto Studio)' : `Rp ${ongkir.toLocaleString('id-ID')}`}`;
     msg += `\n🔥 *TOTAL:* *Rp ${total.toLocaleString('id-ID')}*`;
 
-    window.open(`https://wa.me/6281916801901?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const filteredProducts = activeTab === 'all' 
-    ? initialProducts 
-    : initialProducts.filter(p => p.category === activeTab);
+  const filteredProducts = initialProducts.filter((p) => {
+    const matchCategory = activeTab === 'all' || p.category === activeTab;
+    const matchSubCategory = activeTab === 'all' || activeSubTab === 'Semua' || p.sub === activeSubTab;
+    return matchCategory && matchSubCategory;
+  });
 
   const categories = [
     { id: 'all', label: 'All' },
@@ -242,12 +260,14 @@ export default function Home() {
     { id: 'studio', label: 'Photo Studio' }
   ];
 
+  const availableSubTabs = activeTab !== 'all' ? subCategoryMap[activeTab] || [] : [];
+
   return (
     <main className="bg-[#FAF7F2] text-[#2C2623] min-h-screen font-sans selection:bg-[#990033] selection:text-white scroll-smooth overflow-x-hidden">
       
       {/* 1. MINIMALIST NAVBAR */}
       <header className="fixed top-0 w-full z-40 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E2D9]">
-        <div className="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-5 flex items-center justify-between">
           
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full border border-[#990033]/30 overflow-hidden bg-white flex items-center justify-center">
@@ -264,7 +284,7 @@ export default function Home() {
           </div>
 
           <nav className="hidden md:flex items-center gap-10 text-xs uppercase tracking-widest font-medium text-[#665E58]">
-            {['home', 'about', 'services', 'catalog', 'contact'].map((id) => (
+            {['home', 'about', 'catalog', 'contact'].map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -289,7 +309,7 @@ export default function Home() {
       </header>
 
       {/* 2. ELEGANT HERO SECTION */}
-      <section id="home" className="pt-40 pb-20 px-8 max-w-7xl mx-auto">
+      <section id="home" className="pt-40 pb-20 px-6 md:px-8 max-w-7xl mx-auto">
         <div className="grid md:grid-cols-12 gap-12 items-center">
           <div className="md:col-span-7">
             <p className="text-[11px] uppercase tracking-[0.3em] font-semibold text-[#990033] mb-4">
@@ -312,10 +332,10 @@ export default function Home() {
                 Shop Now &rarr;
               </a>
               <a 
-                href="#services" 
-                onClick={(e) => scrollToSection(e, 'services')}
+                href="#about" 
+                onClick={(e) => scrollToSection(e, 'about')}
                 className="bg-transparent border border-[#2C2623] hover:bg-[#2C2623] hover:text-white text-[#2C2623] px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition">
-                Our Services
+                Our Story
               </a>
             </div>
           </div>
@@ -331,7 +351,7 @@ export default function Home() {
       </section>
 
       {/* 3. MINIMALIST FEATURE BADGES */}
-      <section className="py-12 border-y border-[#E8E2D9] bg-[#F5F0E8]/50 px-8">
+      <section className="py-12 border-y border-[#E8E2D9] bg-[#F5F0E8]/50 px-6 md:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div className="space-y-1">
             <div className="text-xl mb-1">🌿</div>
@@ -357,7 +377,7 @@ export default function Home() {
       </section>
 
       {/* 4. ABOUT SECTION (ARCH WINDOW STYLE) */}
-      <section id="about" className="py-28 px-8 max-w-7xl mx-auto">
+      <section id="about" className="py-28 px-6 md:px-8 max-w-7xl mx-auto">
         <div className="grid md:grid-cols-12 gap-16 items-center">
           
           <div className="md:col-span-5 relative">
@@ -376,15 +396,15 @@ export default function Home() {
             </h2>
 
             <p className="text-[#665E58] text-base leading-relaxed font-light">
-              Berdiri sejak tahun 2016 di Kabupaten Sumbawa, AWINA Group tumbuh sebagai wadah kreativitas seni floral, hantaran pernikahan eksklusif, karangan ucapan resmi, hingga layanan studio foto sinematik. Setiap karya dirancang dengan dedikasi tingi untuk mengabadikan momen berhargamu.
+              Berdiri sejak tahun 2016 di Kabupaten Sumbawa, AWINA Group tumbuh sebagai wadah kreativitas seni floral, hantaran pernikahan eksklusif, karangan ucapan resmi, hingga layanan studio foto sinematik. Setiap karya dirancang dengan dedikasi tinggi untuk mengabadikan momen berhargamu.
             </p>
 
             <div className="pt-4">
               <a 
-                href="https://wa.me/6281916801901" 
+                href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 className="bg-[#990033] hover:bg-[#7A0029] text-white px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition inline-flex items-center gap-2">
-                Learn More &rarr;
+                Consult via WhatsApp &rarr;
               </a>
             </div>
           </div>
@@ -392,22 +412,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. FEATURED COLLECTION CATALOG */}
-      <section id="catalog" className="py-24 px-8 border-t border-[#E8E2D8] max-w-7xl mx-auto">
+      {/* 5. FEATURED COLLECTION CATALOG (DENGAN SUB-KATEGORI BERTINGKAT) */}
+      <section id="catalog" className="py-24 px-6 md:px-8 border-t border-[#E8E2D8] max-w-7xl mx-auto">
         
-        <div className="text-center max-w-xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-14">
           <h2 className="text-3xl md:text-4xl font-serif text-[#2C2623] mb-4">
             Featured <span className="italic font-serif text-[#990033]">Collection</span>
           </h2>
           <div className="w-12 h-0.5 bg-[#990033] mx-auto mb-8"></div>
 
-          {/* FILTER TAB CATEGORIES */}
+          {/* LEVEL 1: TAB KATEGORI UTAMA */}
           <div className="flex flex-wrap justify-center gap-3">
             {categories.map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => setActiveTab(cat.id)}
-                className={`px-5 py-2 text-xs uppercase tracking-widest transition rounded-full ${
+                onClick={() => handleTabChange(cat.id)}
+                className={`px-5 py-2.5 text-xs uppercase tracking-widest transition rounded-full font-semibold ${
                   activeTab === cat.id 
                     ? 'bg-[#990033] text-white shadow-sm' 
                     : 'bg-white border border-[#E8E2D9] text-[#665E58] hover:text-[#2C2623]'
@@ -416,12 +436,37 @@ export default function Home() {
               </button>
             ))}
           </div>
+
+          {/* LEVEL 2: SUB-KATEGORI (MUNCUL OTOMATIS SESUAI TAB UTAMA) */}
+          <AnimatePresence>
+            {availableSubTabs.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-wrap justify-center gap-2 mt-5 pt-4 border-t border-[#E8E2D9]/70">
+                {availableSubTabs.map((subName) => (
+                  <button
+                    key={subName}
+                    onClick={() => setActiveSubTab(subName)}
+                    className={`px-4 py-1.5 text-[11px] tracking-wide transition rounded-full ${
+                      activeSubTab === subName
+                        ? 'bg-[#2C2623] text-white font-semibold'
+                        : 'bg-[#F5F0E8] text-[#665E58] hover:text-[#2C2623]'
+                    }`}>
+                    {subName}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* PRODUCTS GRID */}
         <AnimatePresence mode="wait">
           <motion.div 
-            key={activeTab}
+            key={`${activeTab}-${activeSubTab}`}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
@@ -458,7 +503,11 @@ export default function Home() {
                 <div className="pt-2 border-t border-[#E8E2D9]/60 flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#990033]">Rp {p.price.toLocaleString('id-ID')}</span>
                   
-                  {!p.gallery && (
+                  {p.gallery ? (
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-[#2C2623] group-hover:text-[#990033] transition">
+                      Pilih Model &rarr;
+                    </span>
+                  ) : (
                     <button 
                       onClick={(e) => { e.stopPropagation(); addToCart(p); }}
                       className="text-[11px] uppercase tracking-wider font-semibold text-[#2C2623] hover:text-[#990033] transition">
@@ -473,7 +522,7 @@ export default function Home() {
       </section>
 
       {/* 6. BOTTOM BANNER SECTION */}
-      <section className="bg-[#5C001F] text-white py-24 px-8 border-t border-[#3D0014]">
+      <section className="bg-[#5C001F] text-white py-24 px-6 md:px-8 border-t border-[#3D0014]">
         <div className="max-w-7xl mx-auto grid md:grid-cols-12 gap-12 items-center">
           <div className="md:col-span-7 space-y-6">
             <p className="text-xs uppercase tracking-[0.3em] font-light text-[#FFCCD5]">
@@ -497,19 +546,19 @@ export default function Home() {
 
           <div className="md:col-span-5 flex justify-center">
             <div className="w-64 h-80 rounded-t-full border border-white/20 p-2 overflow-hidden">
-              <img src="/florist.jpg" className="w-full h-full object-cover rounded-t-full" />
+              <img src="/florist.jpg" alt="AWINA Floral Mood" className="w-full h-full object-cover rounded-t-full" />
             </div>
           </div>
         </div>
       </section>
 
       {/* 7. FOOTER */}
-      <footer id="contact" className="bg-[#2C2623] text-gray-300 py-16 px-8 text-xs border-t border-[#3A332F]">
+      <footer id="contact" className="bg-[#2C2623] text-gray-300 py-16 px-6 md:px-8 text-xs border-t border-[#3A332F]">
         <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-10">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-white overflow-hidden p-0.5">
-                <img src="/logo.jpg" className="w-full h-full object-cover rounded-full" />
+                <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover rounded-full" />
               </div>
               <span className="font-serif text-lg text-white font-semibold">AWINA Group</span>
             </div>
@@ -523,7 +572,6 @@ export default function Home() {
             <ul className="space-y-2.5 font-light">
               <li><a href="#home" onClick={(e) => scrollToSection(e, 'home')} className="hover:text-white transition">Home</a></li>
               <li><a href="#about" onClick={(e) => scrollToSection(e, 'about')} className="hover:text-white transition">About</a></li>
-              <li><a href="#services" onClick={(e) => scrollToSection(e, 'services')} className="hover:text-white transition">Services</a></li>
               <li><a href="#catalog" onClick={(e) => scrollToSection(e, 'catalog')} className="hover:text-white transition">Catalog</a></li>
             </ul>
           </div>
@@ -531,7 +579,7 @@ export default function Home() {
           <div>
             <h4 className="text-white font-serif text-sm font-semibold mb-4 uppercase tracking-wider">Social Media</h4>
             <ul className="space-y-2.5 font-light">
-              <li><a href="https://wa.me/6281916801901" target="_blank" className="hover:text-white transition">WhatsApp: 081916801901</a></li>
+              <li><a href={`https://wa.me/${whatsappNumber}`} target="_blank" className="hover:text-white transition">WhatsApp: {whatsappDisplay}</a></li>
               <li><a href="https://instagram.com/tokobunga_awina" target="_blank" className="hover:text-white transition">Instagram: @tokobunga_awina</a></li>
               <li><a href="https://www.tiktok.com/@toko_bunga_awina?_r=1&_t=ZS-9AjcbKUZwyG" target="_blank" className="hover:text-white transition">TikTok: @toko_bunga_awina</a></li>
               <li><a href="https://www.facebook.com/share/1CVowNkEa7/" target="_blank" className="hover:text-white transition">Facebook AWINA Group</a></li>
@@ -580,9 +628,9 @@ export default function Home() {
                           <p className="text-[#990033] text-xs font-bold mt-1">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => changeQty(item.id, -1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D9]">-</button>
+                          <button onClick={() => changeQty(idx, -1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D9]">-</button>
                           <span className="text-[#2C2623] text-xs font-semibold">{item.qty}</span>
-                          <button onClick={() => changeQty(item.id, 1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D8]">+</button>
+                          <button onClick={() => changeQty(idx, 1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D8]">+</button>
                         </div>
                       </div>
                     ))
@@ -684,7 +732,7 @@ export default function Home() {
                             : 'border-[#E8E2D9] bg-white hover:border-[#2C2623]'
                         }`}>
                         <div className="h-14 rounded overflow-hidden mb-1.5 bg-[#FAF7F2]">
-                          <img src={variant.img} className="w-full h-full object-cover" />
+                          <img src={variant.img} alt={variant.name} className="w-full h-full object-cover" />
                         </div>
                         <p className="text-[10px] font-semibold text-[#2C2623] truncate">{variant.name}</p>
                       </button>
