@@ -386,11 +386,11 @@ export default function Home() {
         <div className="grid md:grid-cols-12 gap-16 items-center">
           
           <div className="md:col-span-5 relative">
-            <div className="h-[420px] rounded-t-[180px] overflow-hidden border border-[#E8E2D9] shadow-lg bg-white p-2">
-              <img src="/about-awina.png" alt="About AWINA Group" className="w-full h-full object-cover rounded-t-[170px]" />
+            <div className="h-[420px] rounded-t-[180px] overflow-hidden">
+              <img src="/about-awina.png" alt="About AWINA Group" className="w-full h-full object-cover" />
             </div>
           </div>
-
+        
           <div className="md:col-span-7 space-y-6">
             <p className="text-[11px] uppercase tracking-[0.3em] font-semibold text-[#990033]">
               About AWINA Group
