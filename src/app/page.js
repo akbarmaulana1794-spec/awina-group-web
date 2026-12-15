@@ -1,764 +1,1183 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ShoppingBag,
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  MapPin,
+  Phone,
+  Instagram,
+  Facebook,
+  Sparkles,
+  Camera,
+  Flower2,
+  Gift,
+  Award,
+  CheckCircle2,
+  Truck,
+  ArrowRight,
+  Menu,
+} from "lucide-react";
 
-const initialProducts = [
-  // 1. FLORIST
-  { 
-    id: 'FL-001', 
-    category: 'florist', 
-    sub: 'Fresh Flower Bouquet', 
-    name: 'Moyo Rose Fresh Bouquet', 
-    price: 150000, 
-    desc: 'Buket bunga mawar segar pilihan dipadu dedaunan estetik.', 
-    img: '/florist.jpg' 
+// ==========================================
+// 1. DATA ZONA & TARIF PENGIRIMAN (SEPULAU SUMBAWA)
+// ==========================================
+const SHIPPING_ZONES = [
+  // KABUPATEN SUMBAWA
+  {
+    id: "sumbawa-kota",
+    regency: "Kab. Sumbawa",
+    area: "Dalam Kota (Sumbawa, Labuhan Badas, Unter Iwes)",
+    price: 10000,
   },
-  { 
-    id: 'FL-002', 
-    category: 'florist', 
-    sub: 'Buket Artificial', 
-    name: 'Buket Mawar Artificial Premium', 
-    price: 125000, 
-    desc: 'Buket bunga tiruan awet tahan lama dengan balutan pita satin.', 
-    img: '/florist.jpg' 
+  {
+    id: "sumbawa-moyo",
+    regency: "Kab. Sumbawa",
+    area: "Moyo Hilir, Moyo Utara, Moyo Hulu",
+    price: 20000,
   },
-  { 
-    id: 'FL-003', 
-    category: 'florist', 
-    sub: 'Bloombox', 
-    name: 'Bloombox Fresh & Artificial', 
-    price: 220000, 
-    desc: 'Rangkaian bunga elegan dalam kotak eksklusif AWINA.', 
-    img: '/florist.jpg' 
+  {
+    id: "sumbawa-barat-kec",
+    regency: "Kab. Sumbawa",
+    area: "Rhee, Utan, Buer, Alas, Alas Barat",
+    price: 30000,
   },
-  { 
-    id: 'FL-004', 
-    category: 'florist', 
-    sub: 'Parcel', 
-    name: 'Parcel Bunga & Hadiah Spesial', 
-    price: 300000, 
-    desc: 'Kombinasi rangkaian bunga cantik dengan pilihan bingkisan.', 
-    img: '/florist.jpg' 
+  {
+    id: "sumbawa-timur-kec",
+    regency: "Kab. Sumbawa",
+    area: "Lape, Lopok, Plampang, Maronge",
+    price: 35000,
   },
-
-  // 2. BOARD & TRIBUTE
-  { 
-    id: 'BD-001', 
-    category: 'board', 
-    sub: 'Papan Ucapan Fresh', 
-    name: 'Karangan Bunga Papan Fresh Flower', 
-    price: 300000, 
-    desc: 'Papan ucapan selamat/duka cita ukuran 1.2m x 2m bunga segar.', 
-    img: '/board.jpg' 
-  },
-  { 
-    id: 'BD-002', 
-    category: 'board', 
-    sub: 'Papan Ucapan Artificial', 
-    name: 'Karangan Bunga Papan Artificial', 
-    price: 275000, 
-    desc: 'Papan ucapan berbahan bunga awet tahan segala cuaca.', 
-    img: '/board.jpg' 
-  },
-  { 
-    id: 'BD-003', 
-    category: 'board', 
-    sub: 'Papan Akrilik & Standing', 
-    name: 'Papan Akrilik Ucapan Modern', 
-    price: 250000, 
-    desc: 'Standing board akrilik bening transparan bergaya minimalis.', 
-    img: '/board.jpg' 
-  },
-  { 
-    id: 'BD-004', 
-    category: 'board', 
-    sub: 'Plakat Custom', 
-    name: 'Plakat Akrilik Made by Request', 
-    price: 175000, 
-    desc: 'Plakat penghargaan dan kenang-kenangan custom sesuai desain.', 
-    img: '/board.jpg' 
+  {
+    id: "sumbawa-ujung",
+    regency: "Kab. Sumbawa",
+    area: "Empang, Tarano, Lunyuk, Ropang",
+    price: 60000,
   },
 
-  // 3. SESERAHAN & WEDDING
-  { 
-    id: 'SE-001', 
-    category: 'seserahan', 
-    sub: 'Box Seserahan', 
-    name: 'Sewa & Hias Box Akrilik Seserahan', 
-    price: 75000, 
-    desc: 'Sewa baki akrilik bening tebal dengan hiasan bunga premium.', 
-    img: '/seserahan.jpg' 
+  // KABUPATEN SUMBAWA BARAT (KSB)
+  {
+    id: "ksb-utara",
+    regency: "Kab. Sumbawa Barat",
+    area: "Poto Tano, Seteluk, Brang Rea",
+    price: 45000,
   },
-  { 
-    id: 'SE-002', 
-    category: 'seserahan', 
-    sub: 'Bingkai Mahar', 
-    name: 'Koleksi Bingkai Mahar Pernikahan', 
-    price: 350000, 
-    desc: 'Hiasan mahar uang/logam mulia dengan berbagai pilihan frame.', 
-    img: '/seserahan.jpg',
-    gallery: [
-      { name: 'Model Akrilik 3D Transparan', img: '/seserahan.jpg', desc: 'Frame bening akrilik tebal hias bunga rustik' },
-      { name: 'Model Minimalist Frame Putih', img: '/seserahan.jpg', desc: 'Bingkai kayu 3D putih klasik dengan mahar bentuk kipas' },
-      { name: 'Model Custom Logam Mulia', img: '/seserahan.jpg', desc: 'Desain khusus mahar koin & emas batangan' }
-    ]
+  {
+    id: "ksb-taliwang",
+    regency: "Kab. Sumbawa Barat",
+    area: "Kota Taliwang & Brang Ene",
+    price: 55000,
   },
-  { 
-    id: 'SE-003', 
-    category: 'seserahan', 
-    sub: 'Dekorasi Momen', 
-    name: 'Paket Dekorasi Hantaran & Lamaran', 
-    price: 500000, 
-    desc: 'Penataan dan dekorasi lengkap sudut acara lamaran/akad.', 
-    img: '/seserahan.jpg' 
-  },
-  { 
-    id: 'SE-004', 
-    category: 'seserahan', 
-    sub: 'Hias Mobil Pengantin', 
-    name: 'Penyewaan & Hiasan Mobil Pengantin', 
-    price: 200000, 
-    desc: 'Rangkaian bunga segar/artificial khusus kap mobil pengantin.', 
-    img: '/seserahan.jpg' 
+  {
+    id: "ksb-selatan",
+    regency: "Kab. Sumbawa Barat",
+    area: "Jereweh, Maluk, Sekongkang",
+    price: 85000,
   },
 
-  // 4. PHOTO STUDIO
-  { 
-    id: 'ST-001', 
-    category: 'studio', 
-    sub: 'Mini Studio Session', 
-    name: 'Paket Foto Graduation / Wisuda', 
-    price: 350000, 
-    desc: 'Sesi foto indoor 30 menit, cetak 10R + frame, file HD.', 
-    img: '/studio.jpg' 
+  // KABUPATEN DOMPU
+  {
+    id: "dompu-barat",
+    regency: "Kab. Dompu",
+    area: "Manggelewa, Kempo, Kilo",
+    price: 75000,
   },
-  { 
-    id: 'ST-002', 
-    category: 'studio', 
-    sub: 'Mini Studio Session', 
-    name: 'Paket Foto Prewedding / Portrait', 
-    price: 450000, 
-    desc: 'Sesi studio foto berstandar pencahayaan sinematik.', 
-    img: '/studio.jpg' 
-  }
+  {
+    id: "dompu-kota",
+    regency: "Kab. Dompu",
+    area: "Kota Dompu, Woja, Pajo",
+    price: 90000,
+  },
+  {
+    id: "dompu-ujung",
+    regency: "Kab. Dompu",
+    area: "Hu'u & Pekat (Tambora)",
+    price: 110000,
+  },
+
+  // KABUPATEN BIMA
+  {
+    id: "bima-barat",
+    regency: "Kab. Bima",
+    area: "Madapangga, Bolo, Soromandi, Sanggar",
+    price: 100000,
+  },
+  {
+    id: "bima-tengah",
+    regency: "Kab. Bima",
+    area: "Woha, Belo, Palibelo, Monta, Parado",
+    price: 115000,
+  },
+  {
+    id: "bima-timur",
+    regency: "Kab. Bima",
+    area: "Sape, Lambu, Wawo, Wera, Ambalawi",
+    price: 140000,
+  },
+
+  // KOTA BIMA
+  {
+    id: "kota-bima",
+    regency: "Kota Bima",
+    area: "Seluruh Kecamatan (Rasanae, Mpunda, Raba, Asakota)",
+    price: 110000,
+  },
 ];
 
-const subCategoryMap = {
-  florist: ['Semua', 'Fresh Flower Bouquet', 'Buket Artificial', 'Bloombox', 'Parcel'],
-  board: ['Semua', 'Papan Ucapan Fresh', 'Papan Ucapan Artificial', 'Papan Akrilik & Standing', 'Plakat Custom'],
-  seserahan: ['Semua', 'Box Seserahan', 'Bingkai Mahar', 'Dekorasi Momen', 'Hias Mobil Pengantin'],
-  studio: ['Semua', 'Mini Studio Session']
-};
+const REGENCIES = [
+  "Kab. Sumbawa",
+  "Kab. Sumbawa Barat",
+  "Kab. Dompu",
+  "Kab. Bima",
+  "Kota Bima",
+];
 
-export default function Home() {
+// ==========================================
+// 2. DATA KATALOG PRODUK & LAYANAN AWINA GROUP
+// ==========================================
+const CATEGORIES = [
+  "Semua",
+  "Florist & Buket",
+  "Papan Bunga",
+  "Seserahan & Mahar",
+  "Studio Foto",
+];
+
+const PRODUCTS = [
+  {
+    id: "fl-01",
+    name: "Signature Rose & Baby Breath Bouquet",
+    category: "Florist & Buket",
+    price: 250000,
+    description:
+      "Rangkaian mawar segar pilihan dengan balutan kertas premium matte dan pita satin elegan.",
+    badge: "Terlaris",
+    image:
+      "https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "fl-02",
+    name: "Artificial Luxury Bloom Box",
+    category: "Florist & Buket",
+    price: 320000,
+    description:
+      "Rangkaian bunga artificial kualitas premium dalam kotak beludru mewah, tahan lama untuk hadiah spesial.",
+    badge: "Awet Selamanya",
+    image:
+      "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "fl-03",
+    name: "Graduation Money & Flower Bouquet",
+    category: "Florist & Buket",
+    price: 185000,
+    description:
+      "Buket wisuda custom kombinasi bunga kering dan slot lembaran uang (jasa rangkai + bunga).",
+    badge: "Favorit Wisuda",
+    image:
+      "https://images.unsplash.com/photo-1591886960571-74d43a9d4166?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "pb-01",
+    name: "Papan Bunga Ucapan Standar (2x1.25m)",
+    category: "Papan Bunga",
+    price: 550000,
+    description:
+      "Papan bunga ucapan pernikahan, grand opening, atau pelantikan dengan desain rapi dan bunga segar.",
+    badge: "Express",
+    image:
+      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "pb-02",
+    name: "Papan Bunga Acrylic Eksklusif",
+    category: "Papan Bunga",
+    price: 750000,
+    description:
+      "Papan ucapan modern berbahan akrilik dengan standing kayu estetik dan rangkaian bunga pastel.",
+    badge: "Modern",
+    image:
+      "https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "ss-01",
+    name: "Paket Sewa & Hias Seserahan (8 Box)",
+    category: "Seserahan & Mahar",
+    price: 650000,
+    description:
+      "Jasa hias + sewa kotak akrilik/rustic lengkap dengan bunga dekorasi tema warm cream & gold.",
+    badge: "Paket Lengkap",
+    image:
+      "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "ss-02",
+    name: "Frame Mahar Custom 3D Luxury",
+    category: "Seserahan & Mahar",
+    price: 450000,
+    description:
+      "Bingkai mahar 3D eksklusif dengan ukiran nama laser-cut dan replika logam mulia.",
+    badge: "Custom Nama",
+    image:
+      "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "st-01",
+    name: "Paket Studio Foto Wisuda & Keluarga",
+    category: "Studio Foto",
+    price: 350000,
+    description:
+      "Sesi foto indoor 45 menit di Studio AWINA Sumbawa Besar, maksimal 6 orang, 10 foto edit + semua file.",
+    badge: "Gratis Ongkir",
+    image:
+      "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "st-02",
+    name: "Paket Prewedding Indoor Editorial",
+    category: "Studio Foto",
+    price: 850000,
+    description:
+      "Sesi foto prewedding 2 konsep kostum dengan pencahayaan studio editorial, 20 foto retouch + cetak 16R.",
+    badge: "Gratis Ongkir",
+    image:
+      "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=800&q=80",
+  },
+];
+
+// ==========================================
+// 3. KOMPONEN UTAMA HALAMAN AWINA GROUP
+// ==========================================
+export default function AwinaGroupPage() {
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selectedArea, setSelectedArea] = useState('0');
-  const [notes, setNotes] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
-  const [activeSubTab, setActiveSubTab] = useState('Semua');
-  const [activeNav, setActiveNav] = useState('home');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const [detailProduct, setDetailProduct] = useState(null);
-  const [selectedVariant, setSelectedVariant] = useState(0);
+  // State Checkout & Pengiriman
+  const [customerName, setCustomerName] = useState("");
+  const [recipientName, setRecipientName] = useState("");
+  const [selectedZoneId, setSelectedZoneId] = useState("");
+  const [fullAddress, setFullAddress] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
 
-  const whatsappNumber = '6281916801907';
-  const whatsappDisplay = '081916801907';
+  const whatsappNumber = "6281916801907";
 
-  const handleTabChange = (catId) => {
-    setActiveTab(catId);
-    setActiveSubTab('Semua');
-  };
+  // Filter Katalog
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === "Semua") return PRODUCTS;
+    return PRODUCTS.filter((item) => item.category === selectedCategory);
+  }, [selectedCategory]);
 
-  const addToCart = (product, variantName = null) => {
-    const itemToAdd = {
-      ...product,
-      name: variantName ? `${product.name} (${variantName})` : product.name
-    };
-
+  // Fungsi Keranjang
+  const addToCart = (product) => {
     setCart((prev) => {
-      const exist = prev.find((item) => item.id === itemToAdd.id && item.name === itemToAdd.name);
-      if (exist) {
-        return prev.map((item) => (item.id === itemToAdd.id && item.name === itemToAdd.name ? { ...item, qty: item.qty + 1 } : item));
+      const existing = prev.find((item) => item.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
+        );
       }
-      return [...prev, { ...itemToAdd, qty: 1 }];
+      return [...prev, { ...product, qty: 1 }];
     });
-
-    if (detailProduct) setDetailProduct(null);
     setIsCartOpen(true);
   };
 
-  const changeQty = (index, delta) => {
+  const updateQty = (id, delta) => {
     setCart((prev) =>
       prev
-        .map((item, idx) => (idx === index ? { ...item, qty: item.qty + delta } : item))
+        .map((item) =>
+          item.id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
+        )
         .filter((item) => item.qty > 0)
     );
   };
 
-  const scrollToSection = (e, targetId) => {
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  // Perhitungan Subtotal & Ongkos Kirim
+  const totalItems = useMemo(
+    () => cart.reduce((sum, item) => sum + item.qty, 0),
+    [cart]
+  );
+
+  const subtotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+    [cart]
+  );
+
+  // Cek apakah isi keranjang HANYA layanan Studio Foto
+  const isStudioOnly = useMemo(() => {
+    return (
+      cart.length > 0 && cart.every((item) => item.category === "Studio Foto")
+    );
+  }, [cart]);
+
+  const selectedZone = useMemo(() => {
+    return SHIPPING_ZONES.find((zone) => zone.id === selectedZoneId) || null;
+  }, [selectedZoneId]);
+
+  const shippingCost = useMemo(() => {
+    if (cart.length === 0) return 0;
+    if (isStudioOnly) return 0;
+    return selectedZone ? selectedZone.price : 0;
+  }, [cart.length, isStudioOnly, selectedZone]);
+
+  const grandTotal = subtotal + shippingCost;
+
+  // Format Rupiah
+  const formatRupiah = (number) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0,
+    }).format(number);
+  };
+
+  // Handler Checkout WhatsApp
+  const handleWhatsAppCheckout = (e) => {
     e.preventDefault();
-    setActiveNav(targetId);
-    const element = document.getElementById(targetId);
-    if (element) {
-      const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+    if (cart.length === 0) return;
+
+    if (!isStudioOnly && !selectedZone) {
+      alert("Silakan pilih Kabupaten & Kecamatan tujuan pengiriman terlebih dahulu.");
+      return;
     }
+
+    const itemLines = cart
+      .map(
+        (item, idx) =>
+          `${idx + 1}. *${item.name}* (${item.qty}x) — ${formatRupiah(
+            item.price * item.qty
+          )}`
+      )
+      .join("\n");
+
+    const shippingDetails = isStudioOnly
+      ? `Layanan Studio Foto (Datang ke Studio AWINA Sumbawa Besar) — *GRATIS ONGKIR*`
+      : `${selectedZone.regency} - ${selectedZone.area} (${formatRupiah(
+          shippingCost
+        )})`;
+
+    const message = `Halo Admin *AWINA Group*, saya ingin melakukan pemesanan melalui website:
+
+*DETAIL PESANAN:*
+${itemLines}
+
+*DATA PEMESAN & PENGIRIMAN:*
+• Nama Pemesan: ${customerName || "-"}
+• Nama Penerima: ${recipientName || customerName || "-"}
+• Wilayah Tujuan: ${shippingDetails}
+• Alamat Lengkap / Jadwal Sesi: ${fullAddress || "-"}
+• Catatan / Ucapan Kartu: ${orderNotes || "-"}
+
+*RINGKASAN PEMBAYARAN:*
+• Subtotal Produk: ${formatRupiah(subtotal)}
+• Ongkos Kirim: ${isStudioOnly ? "Rp 0 (Gratis)" : formatRupiah(shippingCost)}
+• *TOTAL ESTIMASI: ${formatRupiah(grandTotal)}*
+
+Mohon konfirmasi ketersediaan dan detail pembayarannya. Terima kasih!`;
+
+    const encodedUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      message
+    )}`;
+    window.open(encodedUrl, "_blank");
   };
-
-  const isOnlyStudioService = cart.length > 0 && cart.every((item) => item.category === 'studio');
-
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const ongkir = isOnlyStudioService ? 0 : parseInt(selectedArea) || 0;
-  const total = subtotal + ongkir;
-
-  const handleCheckout = () => {
-    if (cart.length === 0) return alert('Keranjang belanja masih kosong!');
-    if (!isOnlyStudioService && selectedArea === '0') {
-      return alert('Silakan pilih wilayah pengiriman terlebih dahulu!');
-    }
-
-    let msg = `Halo *AWINA Group*, saya mau pesan produk:\n\n`;
-    cart.forEach((item, i) => {
-      msg += `${i + 1}. *${item.name}* (${item.qty}x) = Rp ${(item.price * item.qty).toLocaleString('id-ID')}\n`;
-    });
-
-    if (isOnlyStudioService) {
-      msg += `\n📍 *Metode:* Sesi Foto di Studio (Bebas Ongkir)`;
-    } else {
-      msg += `\n📍 *Lokasi:* Kabupaten Sumbawa`;
-    }
-
-    msg += `\n📝 *Catatan:* ${notes || 'Tidak ada'}`;
-    msg += `\n💰 *Subtotal:* Rp ${subtotal.toLocaleString('id-ID')}`;
-    msg += `\n🚚 *Ongkir:* ${isOnlyStudioService ? 'Rp 0 (Sesi Foto Studio)' : `Rp ${ongkir.toLocaleString('id-ID')}`}`;
-    msg += `\n🔥 *TOTAL:* *Rp ${total.toLocaleString('id-ID')}*`;
-
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
-  };
-
-  const filteredProducts = initialProducts.filter((p) => {
-    const matchCategory = activeTab === 'all' || p.category === activeTab;
-    const matchSubCategory = activeTab === 'all' || activeSubTab === 'Semua' || p.sub === activeSubTab;
-    return matchCategory && matchSubCategory;
-  });
-
-  const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'florist', label: 'Florist' },
-    { id: 'board', label: 'Board & Tribute' },
-    { id: 'seserahan', label: 'Seserahan & Wedding' },
-    { id: 'studio', label: 'Photo Studio' }
-  ];
-
-  const availableSubTabs = activeTab !== 'all' ? subCategoryMap[activeTab] || [] : [];
 
   return (
-    <main className="bg-[#FAF7F2] text-[#2C2623] min-h-screen font-sans selection:bg-[#990033] selection:text-white scroll-smooth overflow-x-hidden">
-      
-      {/* 1. MINIMALIST NAVBAR */}
-      <header className="fixed top-0 w-full z-40 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E2D9]">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-5 flex items-center justify-between">
-          
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full border border-[#990033]/30 overflow-hidden bg-white flex items-center justify-center">
-              <img src="/logo.jpg" alt="AWINA Group Logo" className="w-full h-full object-cover" />
-            </div>
-            
-            <span className="text-xl font-serif font-semibold tracking-wider text-[#2C2623] flex items-center select-none">
-              <span className="inline-block h-6 w-6 -mr-1">
-                <img src="/logo-a.png" alt="A Floral" className="w-full h-full object-contain" />
+    <div className="min-h-screen bg-[#FAF6F0] text-[#2C2420] font-sans selection:bg-[#C69C6D]/30">
+      {/* ==========================================
+          NAVBAR
+      ========================================== */}
+      <header className="sticky top-0 z-40 border-b border-[#E8DFD3] bg-[#FAF6F0]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          {/* Brand Logo */}
+          <a href="#" className="flex items-center gap-3 group">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#C69C6D]/50 bg-[#F3ECE1] text-[#8C6239] shadow-sm transition-transform group-hover:scale-105">
+              <span className="font-serif text-2xl font-bold tracking-tight">
+                A
               </span>
-              <span>WINA</span>
-              <span className="text-[#990033] ml-1.5 font-sans text-xs font-bold uppercase tracking-widest">Group</span>
-            </span>
-          </div>
+            </div>
+            <div>
+              <span className="block font-serif text-xl font-semibold tracking-wide text-[#2C2420]">
+                AWINA GROUP
+              </span>
+              <span className="block text-[11px] uppercase tracking-[0.2em] text-[#8C6239]">
+                Florist • Seserahan • Studio
+              </span>
+            </div>
+          </a>
 
-          <nav className="hidden md:flex items-center gap-10 text-xs uppercase tracking-widest font-medium text-[#665E58]">
-            {['home', 'about', 'catalog', 'contact'].map((id) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={(e) => scrollToSection(e, id)}
-                className={`transition hover:text-[#990033] ${activeNav === id ? 'text-[#990033] font-bold border-b border-[#990033] pb-1' : ''}`}>
-                {id}
-              </a>
-            ))}
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5C4E46]">
+            <a href="#layanan" className="hover:text-[#8C6239] transition-colors">
+              Layanan
+            </a>
+            <a href="#katalog" className="hover:text-[#8C6239] transition-colors">
+              Katalog
+            </a>
+            <a href="#jangkauan" className="hover:text-[#8C6239] transition-colors">
+              Jangkauan Sumbawa
+            </a>
+            <a href="#kontak" className="hover:text-[#8C6239] transition-colors">
+              Kontak
+            </a>
           </nav>
 
-          <div className="flex items-center gap-4">
-            <motion.button 
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+          {/* Actions */}
+          <div className="flex items-center gap-3">
+            <button
               onClick={() => setIsCartOpen(true)}
-              className="bg-[#990033] hover:bg-[#7A0029] text-white px-6 py-2.5 rounded-full text-xs uppercase tracking-widest font-semibold transition flex items-center gap-2 shadow-sm">
-              <span>Bag</span>
-              <span className="bg-white/20 text-white px-2 py-0.5 rounded-full text-[10px] font-bold">{cart.reduce((s, i) => s + i.qty, 0)}</span>
-            </motion.button>
+              className="relative flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-white px-4 py-2 text-sm font-medium text-[#2C2420] shadow-sm hover:border-[#8C6239] transition-all"
+            >
+              <ShoppingBag className="h-4 w-4 text-[#8C6239]" />
+              <span className="hidden sm:inline">Keranjang</span>
+              {totalItems > 0 && (
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8C6239] text-[11px] font-semibold text-white">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="rounded-lg p-2 text-[#5C4E46] hover:bg-[#EFE7DC] md:hidden"
+              aria-label="Toggle Menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
         </div>
+
+        {/* Mobile Nav Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="border-t border-[#E8DFD3] bg-[#FAF6F0] px-4 py-4 md:hidden">
+            <div className="flex flex-col space-y-3 text-sm font-medium text-[#5C4E46]">
+              <a
+                href="#layanan"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-1 hover:text-[#8C6239]"
+              >
+                Layanan Utama
+              </a>
+              <a
+                href="#katalog"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-1 hover:text-[#8C6239]"
+              >
+                Katalog Pilihan
+              </a>
+              <a
+                href="#jangkauan"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-1 hover:text-[#8C6239]"
+              >
+                Pengiriman Sepulau Sumbawa
+              </a>
+              <a
+                href="#kontak"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="py-1 hover:text-[#8C6239]"
+              >
+                Hubungi Kami
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* 2. ELEGANT HERO SECTION */}
-      <section id="home" className="relative pt-32 pb-24 px-6 md:px-8 overflow-hidden bg-[#FAF7F2]">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-12 gap-8 items-center">
-          
-          <div className="md:col-span-6 z-10">
-            <p className="text-[11px] uppercase tracking-[0.3em] font-semibold text-[#990033] mb-4">
-              A Floral & Lifestyle Studio
-            </p>
+      {/* ==========================================
+          HERO SECTION (WARM CREAM LUXURY)
+      ========================================== */}
+      <section className="relative overflow-hidden border-b border-[#E8DFD3] py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              className="lg:col-span-7 space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D8CBB8] bg-[#F3ECE1] px-4 py-1.5 text-xs font-medium tracking-wider text-[#8C6239] uppercase">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Melayani Pengiriman Sepulau Sumbawa</span>
+              </div>
 
-            <h1 className="text-5xl md:text-7xl font-serif text-[#2C2623] leading-[1.1] mb-6">
-              Bloom <span className="italic font-serif text-[#990033]">your Space</span>
-            </h1>
+              <h1 className="font-serif text-4xl font-medium leading-tight text-[#2C2420] sm:text-5xl lg:text-6xl">
+                Merangkai Momen Berharga dengan Sentuhan{" "}
+                <span className="italic text-[#8C6239]">Elegan & Abadi.</span>
+              </h1>
 
-            <p className="text-[#665E58] text-base md:text-lg mb-10 max-w-md font-light leading-relaxed">
-              Rangkaian bunga segar, studio foto sinematik, hantaran seserahan akrilik, dan karangan papan bunga terpercaya se-Kabupaten Sumbawa.
-            </p>
+              <p className="max-w-2xl text-base leading-relaxed text-[#5C4E46] sm:text-lg">
+                Dari buket bunga segar, papan ucapan eksklusif, hias seserahan
+                pernikahan, hingga sesi foto studio profesional di Sumbawa
+                Besar. Kini menjangkau pengiriman ke seluruh wilayah{" "}
+                <strong className="font-semibold text-[#2C2420]">
+                  KSB, Sumbawa, Dompu, hingga Bima.
+                </strong>
+              </p>
 
-            <div className="flex flex-wrap gap-4">
-              <a 
-                href="#catalog" 
-                onClick={(e) => scrollToSection(e, 'catalog')}
-                className="bg-[#990033] hover:bg-[#7A0029] text-white px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition flex items-center gap-2">
-                Shop Now &rarr;
-              </a>
-              <a 
-                href="#about" 
-                onClick={(e) => scrollToSection(e, 'about')}
-                className="bg-white/80 backdrop-blur-sm border border-[#2C2623] hover:bg-[#2C2623] hover:text-white text-[#2C2623] px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition">
-                Our Story
-              </a>
-            </div>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <a
+                  href="#katalog"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#2C2420] px-7 py-3.5 text-sm font-medium text-[#FAF6F0] shadow-md hover:bg-[#8C6239] transition-colors"
+                >
+                  <span>Jelajahi Katalog</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <a
+                  href="#jangkauan"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C69C6D] bg-transparent px-6 py-3.5 text-sm font-medium text-[#2C2420] hover:bg-[#F3ECE1] transition-colors"
+                >
+                  <Truck className="h-4 w-4 text-[#8C6239]" />
+                  <span>Cek Ongkir Sepulau Sumbawa</span>
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Editorial Visual */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.15 }}
+              className="lg:col-span-5"
+            >
+              <div className="relative mx-auto max-w-md">
+                <div className="overflow-hidden rounded-t-[140px] rounded-b-3xl border-4 border-white shadow-xl bg-[#EFE7DC]">
+                  <img
+                    src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=900&q=80"
+                    alt="AWINA Group Luxury Florist & Studio"
+                    className="h-[440px] w-full object-cover"
+                  />
+                </div>
+                <div className="absolute -bottom-5 -left-4 rounded-2xl border border-[#E8DFD3] bg-white/95 p-4 shadow-lg backdrop-blur-sm">
+                  <p className="font-serif text-sm font-semibold text-[#2C2420]">
+                    Pusat Operasional Sumbawa Besar
+                  </p>
+                  <p className="text-xs text-[#6E5D53] mt-0.5">
+                    Pengiriman Aman Lintas Kabupaten NTB
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           </div>
-
-          <div className="md:col-span-6 relative">
-            <div className="w-full h-[420px] md:h-[500px] relative">
-              <img 
-                src="/hero-banner.jpeg" 
-                alt="AWINA Florist Showcase" 
-                className="w-full h-full object-cover object-center rounded-2xl md:rounded-none" 
-              />
-              <div className="hidden md:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#FAF7F2] to-transparent"></div>
-            </div>
-          </div>
-
         </div>
       </section>
 
-      {/* 3. MINIMALIST FEATURE BADGES */}
-      <section className="py-12 border-y border-[#E8E2D9] bg-[#F5F0E8]/50 px-6 md:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          <div className="space-y-1">
-            <div className="text-xl mb-1">🌿</div>
-            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Fresh Flowers</h4>
-            <p className="text-[#7A726B] text-xs font-light">Handpicked daily in Sumbawa</p>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xl mb-1">🚚</div>
-            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Reliable Delivery</h4>
-            <p className="text-[#7A726B] text-xs font-light">Safe & on time guaranteed</p>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xl mb-1">🎁</div>
-            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Thoughtful Gifting</h4>
-            <p className="text-[#7A726B] text-xs font-light">For every precious occasion</p>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xl mb-1">📸</div>
-            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Photo Studio</h4>
-            <p className="text-[#7A726B] text-xs font-light">Indoor photoshoot service</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. ABOUT SECTION */}
-      <section id="about" className="py-28 px-6 md:px-8 max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-12 gap-16 items-center">
-          
-          <div className="md:col-span-5 relative">
-            <div className="h-[420px] rounded-t-[180px] overflow-hidden">
-              <img src="/about-awina.png" alt="About AWINA Group" className="w-full h-full object-cover" />
-            </div>
-          </div>
-        
-          <div className="md:col-span-7 space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.3em] font-semibold text-[#990033]">
-              About AWINA Group
-            </p>
-            
-            <h2 className="text-4xl md:text-5xl font-serif text-[#2C2623] leading-tight">
-              The <span className="italic font-serif text-[#990033]">AWINA Story</span>
+      {/* ==========================================
+          4 PILAR LAYANAN AWINA GROUP
+      ========================================== */}
+      <section id="layanan" className="py-16 border-b border-[#E8DFD3]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C6239]">
+              Divisi Layanan Kami
+            </span>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-[#2C2420]">
+              Satu Pintu untuk Setiap Perayaan
             </h2>
-
-            <p className="text-[#665E58] text-base leading-relaxed font-light">
-              Berdiri sejak tahun 2016 di Kabupaten Sumbawa, AWINA Group tumbuh sebagai wadah kreativitas seni floral, hantaran pernikahan eksklusif, karangan ucapan resmi, hingga layanan studio foto sinematik. Setiap karya dirancang dengan dedikasi tinggi untuk mengabadikan momen berhargamu.
-            </p>
-
-            <div className="pt-4">
-              <a 
-                href={`https://wa.me/${whatsappNumber}`}
-                target="_blank"
-                className="bg-[#990033] hover:bg-[#7A0029] text-white px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition inline-flex items-center gap-2">
-                Consult via WhatsApp &rarr;
-              </a>
-            </div>
           </div>
 
-        </div>
-      </section>
-
-      {/* 5. FEATURED COLLECTION CATALOG */}
-      <section id="catalog" className="py-24 px-6 md:px-8 border-t border-[#E8E2D8] max-w-7xl mx-auto">
-        
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <h2 className="text-3xl md:text-4xl font-serif text-[#2C2623] mb-4">
-            Featured <span className="italic font-serif text-[#990033]">Collection</span>
-          </h2>
-          <div className="w-12 h-0.5 bg-[#990033] mx-auto mb-8"></div>
-
-          <div className="flex flex-wrap justify-center gap-3">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => handleTabChange(cat.id)}
-                className={`px-5 py-2.5 text-xs uppercase tracking-widest transition rounded-full font-semibold ${
-                  activeTab === cat.id 
-                    ? 'bg-[#990033] text-white shadow-sm' 
-                    : 'bg-white border border-[#E8E2D9] text-[#665E58] hover:text-[#2C2623]'
-                }`}>
-                {cat.label}
-              </button>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Flower2,
+                title: "Toko Bunga & Buket",
+                desc: "Buket bunga segar, artificial, bunga uang, dan bloom box untuk wisuda, ulang tahun, & anniversary.",
+              },
+              {
+                icon: Award,
+                title: "Papan Bunga Ucapan",
+                desc: "Papan bunga ucapan pernikahan, duka cita, hingga peresmian instansi dengan pengerjaan cepat.",
+              },
+              {
+                icon: Gift,
+                title: "Seserahan & Mahar",
+                desc: "Jasa hias hantaran pernikahan, sewa box akrilik, serta pembuatan bingkai mahar custom 3D.",
+              },
+              {
+                icon: Camera,
+                title: "AWINA Photo Studio",
+                desc: "Studio foto indoor berkonsep estetik di Sumbawa Besar untuk wisuda, keluarga, & prewedding.",
+              },
+            ].map((service, index) => (
+              <motion.div
+                key={service.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="rounded-2xl border border-[#E8DFD3] bg-white p-6 shadow-sm hover:border-[#C69C6D] transition-all"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3ECE1] text-[#8C6239]">
+                  <service.icon className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-serif text-lg font-semibold text-[#2C2420]">
+                  {service.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#6E5D53]">
+                  {service.desc}
+                </p>
+              </motion.div>
             ))}
           </div>
-
-          <AnimatePresence>
-            {availableSubTabs.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="flex flex-wrap justify-center gap-2 mt-5 pt-4 border-t border-[#E8E2D9]/70">
-                {availableSubTabs.map((subName) => (
-                  <button
-                    key={subName}
-                    onClick={() => setActiveSubTab(subName)}
-                    className={`px-4 py-1.5 text-[11px] tracking-wide transition rounded-full ${
-                      activeSubTab === subName
-                        ? 'bg-[#2C2623] text-white font-semibold'
-                        : 'bg-[#F5F0E8] text-[#665E58] hover:text-[#2C2623]'
-                    }`}>
-                    {subName}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
+      </section>
 
-        <AnimatePresence mode="wait">
-          <motion.div 
-            key={`${activeTab}-${activeSubTab}`}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.3 }}
-            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {filteredProducts.map((p) => (
-              <div 
-                key={p.id} 
-                className="group cursor-pointer flex flex-col justify-between"
-                onClick={() => {
-                  if (p.gallery) {
-                    setDetailProduct(p);
-                    setSelectedVariant(0);
-                  }
-                }}>
+      {/* ==========================================
+          KATALOG PRODUK & PAKET
+      ========================================== */}
+      <section id="katalog" className="py-16 sm:py-20 border-b border-[#E8DFD3]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C6239]">
+                Katalog Pilihan
+              </span>
+              <h2 className="mt-2 font-serif text-3xl font-medium text-[#2C2420]">
+                Koleksi & Paket Layanan
+              </h2>
+            </div>
+
+            {/* Filter Kategori */}
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
+                    selectedCategory === category
+                      ? "bg-[#8C6239] text-white shadow-sm"
+                      : "border border-[#D8CBB8] bg-white text-[#5C4E46] hover:border-[#8C6239]"
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Grid Produk */}
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredProducts.map((product) => (
+              <motion.div
+                layout
+                key={product.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E8DFD3] bg-white shadow-sm hover:shadow-md transition-all"
+              >
                 <div>
-                  <div className="h-72 rounded-2xl overflow-hidden bg-white border border-[#E8E2D9] mb-4 relative">
-                    <img src={p.img} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-                    {p.gallery && (
-                      <span className="absolute bottom-3 right-3 bg-[#990033] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
-                        📷 Galeri Foto
+                  <div className="relative h-64 w-full overflow-hidden bg-[#EFE7DC]">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 left-3 rounded-full bg-[#2C2420]/85 px-3 py-1 text-[11px] font-medium text-[#FAF6F0] backdrop-blur-sm">
+                      {product.category}
+                    </span>
+                    {product.badge && (
+                      <span className="absolute top-3 right-3 rounded-full bg-[#FAF6F0]/95 px-3 py-1 text-[11px] font-semibold text-[#8C6239] shadow-sm">
+                        {product.badge}
                       </span>
                     )}
                   </div>
-                  
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-serif text-lg font-semibold text-[#2C2623] group-hover:text-[#990033] transition">{p.name}</h3>
-                    <span className="text-base text-[#2C2623] group-hover:translate-x-1 group-hover:-translate-y-1 transition">&nearr;</span>
+
+                  <div className="p-6">
+                    <h3 className="font-serif text-xl font-medium text-[#2C2420]">
+                      {product.name}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#6E5D53]">
+                      {product.description}
+                    </p>
                   </div>
-                  
-                  <p className="text-xs text-[#7A726B] font-light mb-3">{p.sub}</p>
                 </div>
 
-                <div className="pt-2 border-t border-[#E8E2D9]/60 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#990033]">Rp {p.price.toLocaleString('id-ID')}</span>
-                  
-                  {p.gallery ? (
-                    <span className="text-[11px] uppercase tracking-wider font-semibold text-[#2C2623] group-hover:text-[#990033] transition">
-                      Pilih Model &rarr;
+                <div className="flex items-center justify-between border-t border-[#F3ECE1] px-6 py-4 bg-[#FCF9F5]">
+                  <div>
+                    <span className="block text-[11px] text-[#8C6239]">
+                      Mulai dari
                     </span>
-                  ) : (
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); addToCart(p); }}
-                      className="text-[11px] uppercase tracking-wider font-semibold text-[#2C2623] hover:text-[#990033] transition">
-                      + Add to Cart
-                    </button>
-                  )}
+                    <span className="font-serif text-lg font-semibold text-[#2C2420]">
+                      {formatRupiah(product.price)}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => addToCart(product)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2C2420] px-4 py-2 text-xs font-medium text-white hover:bg-[#8C6239] transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Pesan</span>
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==========================================
+          JANGKAUAN PENGIRIMAN SEPULAU SUMBAWA
+      ========================================== */}
+      <section id="jangkauan" className="py-16 sm:py-20 bg-[#F3ECE1]/60">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            {/* Peta Sumbawa */}
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-3xl border border-[#D8CBB8] bg-white p-4 shadow-sm">
+                <div className="relative overflow-hidden rounded-2xl bg-[#FAF6F0]">
+                  <img
+                    src="/map-sumbawa.png"
+                    alt="Peta Jangkauan Pengiriman AWINA Group Sepulau Sumbawa"
+                    className="w-full h-auto object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  {/* Info Badge Lokasi Pusat */}
+                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#FAF6F0] px-4 py-3 border border-[#E8DFD3]">
+                    <div className="flex items-center gap-2.5">
+                      <MapPin className="h-5 w-5 text-[#8C6239]" />
+                      <div>
+                        <p className="text-xs font-semibold text-[#2C2420]">
+                          Titik Pusat: Sumbawa Besar
+                        </p>
+                        <p className="text-[11px] text-[#6E5D53]">
+                          Armada Kurir Lokal & Travel Lintas Kabupaten
+                        </p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+                      5 Kab/Kota Aktif
+                    </span>
+                  </div>
                 </div>
               </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </section>
-
-      {/* 6. BOTTOM BANNER SECTION */}
-      <section className="bg-[#5C001F] text-white py-24 px-6 md:px-8 border-t border-[#3D0014]">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-12 gap-12 items-center">
-          <div className="md:col-span-7 space-y-6">
-            <p className="text-xs uppercase tracking-[0.3em] font-light text-[#FFCCD5]">
-              Bring Beauty Home
-            </p>
-            <h2 className="text-4xl md:text-6xl font-serif leading-tight">
-              Flowers for <span className="italic font-serif text-[#FF99AA]">Every Mood</span>
-            </h2>
-            <p className="text-gray-300 text-sm md:text-base font-light max-w-md leading-relaxed">
-              Jelajahi rangkaian karya floral dan layanan studio estetik AWINA Group khusus wilayah Sumbawa.
-            </p>
-            <div className="pt-2">
-              <a 
-                href="#catalog" 
-                onClick={(e) => scrollToSection(e, 'catalog')}
-                className="inline-block border border-white hover:bg-white hover:text-[#5C001F] text-white px-8 py-3.5 rounded-sm text-xs uppercase tracking-widest font-semibold transition">
-                Explore Now &rarr;
-              </a>
             </div>
-          </div>
 
-          <div className="md:col-span-5 flex justify-center">
-            <div className="w-64 h-80 rounded-t-full border border-white/20 p-2 overflow-hidden">
-              <img src="/florist.jpg" alt="AWINA Floral Mood" className="w-full h-full object-cover rounded-t-full" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FOOTER */}
-      <footer id="contact" className="bg-[#2C2623] text-gray-300 py-16 px-6 md:px-8 text-xs border-t border-[#3A332F]">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-10">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-white overflow-hidden p-0.5">
-                <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover rounded-full" />
+            {/* Rincian Wilayah & Tarif */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C6239]">
+                  Area Layanan & Ongkir
+                </span>
+                <h2 className="mt-2 font-serif text-3xl font-medium text-[#2C2420]">
+                  Pengiriman Menjangkau Sepulau Sumbawa
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#5C4E46]">
+                  Kami melayani pengiriman buket, bingkai mahar, dan perlengkapan
+                  seserahan dari Sumbawa Besar menuju seluruh kabupaten/kota di
+                  Pulau Sumbawa dengan estimasi tarif transparan:
+                </p>
               </div>
-              <span className="font-serif text-lg text-white font-semibold">AWINA Group</span>
+
+              <div className="space-y-3">
+                {[
+                  {
+                    area: "Kabupaten Sumbawa (Dalam Kota & Kecamatan)",
+                    price: "Rp 10.000 – Rp 60.000",
+                    desc: "Sumbawa Besar, Moyo, Utan, Alas, Lape, Plampang, Empang, Lunyuk",
+                  },
+                  {
+                    area: "Kabupaten Sumbawa Barat (KSB)",
+                    price: "Rp 45.000 – Rp 85.000",
+                    desc: "Poto Tano, Seteluk, Taliwang, Brang Rea, Jereweh, Maluk, Sekongkang",
+                  },
+                  {
+                    area: "Kabupaten Dompu",
+                    price: "Rp 75.000 – Rp 110.000",
+                    desc: "Manggelewa, Kempo, Kilo, Kota Dompu, Woja, Hu'u, Pekat",
+                  },
+                  {
+                    area: "Kabupaten Bima & Kota Bima",
+                    price: "Rp 100.000 – Rp 140.000",
+                    desc: "Bolo, Woha, Madapangga, Rasanae, Mpunda, Raba, Sape, Lambu",
+                  },
+                ].map((tier) => (
+                  <div
+                    key={tier.area}
+                    className="rounded-2xl border border-[#E8DFD3] bg-white p-4 shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-semibold text-sm text-[#2C2420]">
+                        {tier.area}
+                      </h3>
+                      <span className="rounded-full bg-[#F3ECE1] px-3 py-1 text-xs font-semibold text-[#8C6239]">
+                        {tier.price}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#6E5D53]">{tier.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs text-emerald-900">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 mt-0.5" />
+                <p>
+                  <strong>Khusus Layanan Studio Foto:</strong> Pemesanan paket
+                  foto studio otomatis mendapatkan{" "}
+                  <strong>Gratis Ongkir (Rp 0)</strong> karena sesi pemotretan
+                  dilaksanakan langsung di Studio AWINA Sumbawa Besar.
+                </p>
+              </div>
             </div>
-            <p className="text-gray-400 font-light leading-relaxed">
-              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Sumbawa sejak 2016.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-white font-serif text-sm font-semibold mb-4 uppercase tracking-wider">Quick Links</h4>
-            <ul className="space-y-2.5 font-light">
-              <li><a href="#home" onClick={(e) => scrollToSection(e, 'home')} className="hover:text-white transition">Home</a></li>
-              <li><a href="#about" onClick={(e) => scrollToSection(e, 'about')} className="hover:text-white transition">About</a></li>
-              <li><a href="#catalog" onClick={(e) => scrollToSection(e, 'catalog')} className="hover:text-white transition">Catalog</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-serif text-sm font-semibold mb-4 uppercase tracking-wider">Social Media</h4>
-            <ul className="space-y-2.5 font-light">
-              <li><a href={`https://wa.me/${whatsappNumber}`} target="_blank" className="hover:text-white transition">WhatsApp: {whatsappDisplay}</a></li>
-              <li><a href="https://instagram.com/tokobunga_awina" target="_blank" className="hover:text-white transition">Instagram: @tokobunga_awina</a></li>
-              <li><a href="https://www.tiktok.com/@toko_bunga_awina?_r=1&_t=ZS-9AjcbKUZwyG" target="_blank" className="hover:text-white transition">TikTok: @toko_bunga_awina</a></li>
-              <li><a href="https://www.facebook.com/share/1CVowNkEa7/" target="_blank" className="hover:text-white transition">Facebook AWINA Group</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-serif text-sm font-semibold mb-4 uppercase tracking-wider">Hours</h4>
-            <p className="font-light text-gray-400 leading-relaxed">Senin - Minggu<br />08.00 - 22.00 WITA</p>
           </div>
         </div>
+      </section>
 
-        <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-[#3A332F] text-center text-gray-500 font-light">
-          © 2026 AWINA Group. All rights reserved.
+      {/* ==========================================
+          FOOTER
+      ========================================== */}
+      <footer
+        id="kontak"
+        className="border-t border-[#E8DFD3] bg-[#2C2420] text-[#E8DFD3]"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+            <div>
+              <h3 className="font-serif text-2xl font-semibold text-white">
+                AWINA GROUP
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#C4B7AA]">
+                Toko Bunga, Papan Ucapan, Hias Seserahan & Studio Foto di
+                Sumbawa Besar. Siap melayani pengiriman ke seluruh Pulau Sumbawa.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C69C6D]">
+                Kontak & Lokasi
+              </h4>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#C4B7AA]">
+                <li className="flex items-center gap-2.5">
+                  <MapPin className="h-4 w-4 text-[#C69C6D]" />
+                  <span>Sumbawa Besar, Kab. Sumbawa, NTB</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 text-[#C69C6D]" />
+                  <a
+                    href={`https://wa.me/${whatsappNumber}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    +62 819-1680-1907 (WhatsApp Admin)
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C69C6D]">
+                Media Sosial Resmi
+              </h4>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href="https://instagram.com/toko_bunga_awina"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#4A3E38] px-4 py-2 text-xs text-[#E8DFD3] hover:border-[#C69C6D] hover:text-white transition-colors"
+                >
+                  <Instagram className="h-4 w-4" />
+                  <span>@toko_bunga_awina</span>
+                </a>
+                <a
+                  href="https://instagram.com/Awina_Group"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#4A3E38] px-4 py-2 text-xs text-[#E8DFD3] hover:border-[#C69C6D] hover:text-white transition-colors"
+                >
+                  <Instagram className="h-4 w-4" />
+                  <span>@Awina_Group</span>
+                </a>
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#4A3E38] px-4 py-2 text-xs text-[#E8DFD3] hover:border-[#C69C6D] hover:text-white transition-colors"
+                >
+                  <Facebook className="h-4 w-4" />
+                  <span>AWINA Group Sumbawa</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 border-t border-[#3E332E] pt-6 text-center text-xs text-[#9E8F82]">
+            © {new Date().getFullYear()} AWINA Group Sumbawa. Hak Cipta
+            Dilindungi.
+          </div>
         </div>
       </footer>
 
-      {/* MODAL CART DRAWER */}
+      {/* ==========================================
+          DRAWER KERANJANG & CHECKOUT WHATSAPP
+      ========================================== */}
       <AnimatePresence>
         {isCartOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
-            <motion.div 
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-[#FAF7F2] w-full max-w-md h-full p-8 flex flex-col justify-between border-l border-[#E8E2D9] shadow-2xl">
-              <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D9]">
-                  <h3 className="font-serif text-xl font-semibold text-[#2C2623]">Shopping Bag</h3>
-                  <button onClick={() => setIsCartOpen(false)} className="text-[#665E58] hover:text-[#2C2623] text-2xl font-light">&times;</button>
-                </div>
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsCartOpen(false)}
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs"
+            />
 
-                <div className="py-6 space-y-4 max-h-[45vh] overflow-y-auto">
-                  {cart.length === 0 ? (
-                    <p className="text-[#7A726B] text-center py-8 text-sm font-light">Keranjang Anda masih kosong.</p>
-                  ) : (
-                    cart.map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between bg-white p-4 rounded-lg border border-[#E8E2D9]">
-                        <div>
-                          <p className="text-[#2C2623] text-xs font-semibold">{item.name}</p>
-                          <p className="text-[#990033] text-xs font-bold mt-1">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => changeQty(idx, -1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D9]">-</button>
-                          <span className="text-[#2C2623] text-xs font-semibold">{item.qty}</span>
-                          <button onClick={() => changeQty(idx, 1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D8]">+</button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+            {/* Slide-over Panel */}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-[#FAF6F0] shadow-2xl"
+            >
+              {/* Header Drawer */}
+              <div className="flex items-center justify-between border-b border-[#E8DFD3] bg-white px-6 py-4">
+                <div className="flex items-center gap-2">
+                  <ShoppingBag className="h-5 w-5 text-[#8C6239]" />
+                  <h2 className="font-serif text-lg font-semibold text-[#2C2420]">
+                    Keranjang Pesanan ({totalItems})
+                  </h2>
                 </div>
+                <button
+                  onClick={() => setIsCartOpen(false)}
+                  className="rounded-full p-1.5 text-[#6E5D53] hover:bg-[#F3ECE1]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              <div className="border-t border-[#E8E2D9] pt-6 space-y-4">
-                {isOnlyStudioService ? (
-                  <div className="p-3 bg-[#E8E2D9]/40 rounded-lg text-xs text-[#2C2623] font-light">
-                    📷 <strong>Studio Photoshoot:</strong> Bebas Ongkir (Sesi Foto Langsung di Studio).
+              {/* Body Drawer */}
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+                {cart.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <ShoppingBag className="mx-auto h-12 w-12 text-[#D8CBB8]" />
+                    <p className="mt-3 font-serif text-lg text-[#2C2420]">
+                      Keranjang masih kosong
+                    </p>
+                    <p className="mt-1 text-xs text-[#6E5D53]">
+                      Pilih buket, papan bunga, seserahan, atau paket studio
+                      terlebih dahulu.
+                    </p>
                   </div>
                 ) : (
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1.5">Wilayah Pengiriman</label>
-                    <select 
-                      value={selectedArea} 
-                      onChange={(e) => setSelectedArea(e.target.value)}
-                      className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none">
-                      <option value="0">Pilih Area Pengiriman...</option>
-                      <option value="25000">Kota Sumbawa Besar (+Rp 25.000)</option>
-                    </select>
-                  </div>
-                )}
+                  <>
+                    {/* Daftar Item */}
+                    <div className="space-y-3">
+                      {cart.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8DFD3] bg-white p-3.5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[10px] font-medium uppercase tracking-wider text-[#8C6239]">
+                              {item.category}
+                            </span>
+                            <h4 className="truncate text-sm font-semibold text-[#2C2420]">
+                              {item.name}
+                            </h4>
+                            <p className="text-xs font-medium text-[#6E5D53]">
+                              {formatRupiah(item.price)}
+                            </p>
+                          </div>
 
-                <textarea 
-                  value={notes} 
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Catatan / Ucapan khusus..." 
-                  className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none" rows="2" />
-
-                <div className="space-y-1.5 text-xs border-t border-[#E8E2D9] pt-4">
-                  <div className="flex justify-between text-[#665E58]"><span>Subtotal:</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
-                  <div className="flex justify-between text-[#665E58]">
-                    <span>Ongkir:</span>
-                    <span>{isOnlyStudioService ? 'Rp 0' : `Rp ${ongkir.toLocaleString('id-ID')}`}</span>
-                  </div>
-                  <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-2 border-t border-[#E8E2D9]">
-                    <span>Total:</span><span className="text-[#990033]">Rp {total.toLocaleString('id-ID')}</span>
-                  </div>
-                </div>
-
-                <button 
-                  onClick={handleCheckout}
-                  className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-4 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
-                  Checkout via WhatsApp 💬
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* MODAL GALERI VARIASI (BINGKAI MAHAR) */}
-      <AnimatePresence>
-        {detailProduct && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#FAF7F2] max-w-xl w-full rounded-2xl overflow-hidden border border-[#E8E2D9] shadow-2xl flex flex-col max-h-[90vh]">
-              
-              <div className="p-5 border-b border-[#E8E2D9] flex items-center justify-between bg-white">
-                <div>
-                  <span className="text-[10px] font-semibold text-[#990033] uppercase tracking-widest">{detailProduct.sub}</span>
-                  <h3 className="font-serif text-lg font-semibold text-[#2C2623]">{detailProduct.name}</h3>
-                </div>
-                <button onClick={() => setDetailProduct(null)} className="text-[#665E58] hover:text-[#2C2623] text-2xl font-light">&times;</button>
-              </div>
-
-              <div className="p-6 overflow-y-auto space-y-6">
-                <div className="h-64 rounded-xl bg-black overflow-hidden relative border border-[#E8E2D9]">
-                  <img 
-                    src={detailProduct.gallery[selectedVariant].img} 
-                    alt={detailProduct.gallery[selectedVariant].name} 
-                    className="w-full h-full object-cover" 
-                  />
-                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
-                    <p className="text-sm font-semibold">{detailProduct.gallery[selectedVariant].name}</p>
-                    <p className="text-xs text-gray-300 font-light mt-0.5">{detailProduct.gallery[selectedVariant].desc}</p>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-[#2C2623] mb-3">Pilih Model Mahar:</label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {detailProduct.gallery.map((variant, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setSelectedVariant(idx)}
-                        className={`p-2 rounded-lg border text-left transition ${
-                          selectedVariant === idx 
-                            ? 'border-[#990033] bg-[#990033]/5 ring-1 ring-[#990033]' 
-                            : 'border-[#E8E2D9] bg-white hover:border-[#2C2623]'
-                        }`}>
-                        <div className="h-14 rounded overflow-hidden mb-1.5 bg-[#FAF7F2]">
-                          <img src={variant.img} alt={variant.name} className="w-full h-full object-cover" />
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => updateQty(item.id, -1)}
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CBB8] text-[#2C2420] hover:bg-[#F3ECE1]"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="w-5 text-center text-xs font-semibold">
+                              {item.qty}
+                            </span>
+                            <button
+                              onClick={() => updateQty(item.id, 1)}
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CBB8] text-[#2C2420] hover:bg-[#F3ECE1]"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                            <button
+                              onClick={() => removeFromCart(item.id)}
+                              className="ml-1 text-red-500 hover:text-red-700"
+                              title="Hapus"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-[10px] font-semibold text-[#2C2623] truncate">{variant.name}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                      ))}
+                    </div>
+
+                    {/* Form Data Pengiriman Sepulau Sumbawa */}
+                    <form
+                      id="checkout-form"
+                      onSubmit={handleWhatsAppCheckout}
+                      className="space-y-4 rounded-2xl border border-[#E8DFD3] bg-white p-4"
+                    >
+                      <h3 className="font-serif text-base font-semibold text-[#2C2420]">
+                        Detail Pengiriman & Pemesan
+                      </h3>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#5C4E46] mb-1">
+                          Nama Pemesan *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Contoh: Budi Santoso"
+                          value={customerName}
+                          onChange={(e) => setCustomerName(e.target.value)}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-[#FAF6F0]/50 px-3 py-2 text-sm focus:border-[#8C6239] focus:outline-none"
+                        />
+                      </div>
+
+                      {!isStudioOnly && (
+                        <>
+                          <div>
+                            <label className="block text-xs font-medium text-[#5C4E46] mb-1">
+                              Nama Penerima
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Kosongkan jika sama dengan pemesan"
+                              value={recipientName}
+                              onChange={(e) => setRecipientName(e.target.value)}
+                              className="w-full rounded-xl border border-[#D8CBB8] bg-[#FAF6F0]/50 px-3 py-2 text-sm focus:border-[#8C6239] focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-[#5C4E46] mb-1">
+                              Wilayah Tujuan (Sepulau Sumbawa) *
+                            </label>
+                            <select
+                              required
+                              value={selectedZoneId}
+                              onChange={(e) =>
+                                setSelectedZoneId(e.target.value)
+                              }
+                              className="w-full rounded-xl border border-[#D8CBB8] bg-[#FAF6F0]/50 px-3 py-2.5 text-sm text-[#2C2420] focus:border-[#8C6239] focus:outline-none"
+                            >
+                              <option value="">
+                                -- Pilih Kabupaten & Kecamatan --
+                              </option>
+                              {REGENCIES.map((regency) => (
+                                <optgroup key={regency} label={regency}>
+                                  {SHIPPING_ZONES.filter(
+                                    (z) => z.regency === regency
+                                  ).map((zone) => (
+                                    <option key={zone.id} value={zone.id}>
+                                      {zone.area} — {formatRupiah(zone.price)}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ))}
+                            </select>
+                          </div>
+                        </>
+                      )}
+
+                      {isStudioOnly && (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                          <strong>Gratis Ongkir Otomatis:</strong> Pesanan Anda
+                          hanya berisi sesi Studio Foto (lokasi di Studio AWINA
+                          Sumbawa Besar).
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#5C4E46] mb-1">
+                          {isStudioOnly
+                            ? "Rencana Tanggal & Jam Sesi Foto *"
+                            : "Alamat Lengkap Tujuan *"}
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          placeholder={
+                            isStudioOnly
+                              ? "Contoh: Minggu, 20 Desember pukul 10.00 WITA"
+                              : "Nama jalan, kelurahan/desa, patokan lokasi..."
+                          }
+                          value={fullAddress}
+                          onChange={(e) => setFullAddress(e.target.value)}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-[#FAF6F0]/50 px-3 py-2 text-sm focus:border-[#8C6239] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#5C4E46] mb-1">
+                          Catatan / Isi Kartu Ucapan
+                        </label>
+                        <textarea
+                          rows={2}
+                          placeholder="Tuliskan ucapan untuk kartu atau request warna bunga..."
+                          value={orderNotes}
+                          onChange={(e) => setOrderNotes(e.target.value)}
+                          className="w-full rounded-xl border border-[#D8CBB8] bg-[#FAF6F0]/50 px-3 py-2 text-sm focus:border-[#8C6239] focus:outline-none"
+                        />
+                      </div>
+                    </form>
+                  </>
+                )}
               </div>
 
-              <div className="p-5 border-t border-[#E8E2D9] bg-white flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-[#7A726B]">Harga Estimasi:</p>
-                  <p className="text-base font-bold text-[#990033]">Rp {detailProduct.price.toLocaleString('id-ID')}</p>
+              {/* Footer Drawer (Ringkasan & Tombol Checkout WA) */}
+              {cart.length > 0 && (
+                <div className="border-t border-[#E8DFD3] bg-white px-6 py-4 space-y-3">
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex justify-between text-[#6E5D53]">
+                      <span>Subtotal Produk</span>
+                      <span>{formatRupiah(subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#6E5D53]">
+                      <span>Ongkos Kirim</span>
+                      <span
+                        className={
+                          isStudioOnly ? "font-medium text-emerald-700" : ""
+                        }
+                      >
+                        {isStudioOnly
+                          ? "Gratis (Rp 0)"
+                          : selectedZone
+                          ? formatRupiah(shippingCost)
+                          : "Pilih wilayah"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-t border-[#F3ECE1] pt-2 text-base font-bold text-[#2C2420]">
+                      <span>Total Estimasi</span>
+                      <span className="text-[#8C6239]">
+                        {formatRupiah(grandTotal)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    form="checkout-form"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-emerald-800 transition-colors"
+                  >
+                    <span>Checkout via WhatsApp</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <button 
-                  onClick={() => addToCart(detailProduct, detailProduct.gallery[selectedVariant].name)}
-                  className="bg-[#990033] hover:bg-[#7A0029] text-white font-semibold px-6 py-3 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
-                  + Add Model to Bag
-                </button>
-              </div>
+              )}
             </motion.div>
-          </motion.div>
+          </>
         )}
       </AnimatePresence>
-
-    </main>
+    </div>
   );
 }
