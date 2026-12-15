@@ -387,7 +387,7 @@ export default function Home() {
           
           <div className="md:col-span-5 relative">
             <div className="h-[420px] rounded-t-[180px] overflow-hidden border border-[#E8E2D9] shadow-lg bg-white p-2">
-              <img src="/about-awina.PNG" alt="About AWINA Group" className="w-full h-full object-cover rounded-t-[170px]" />
+              <img src="/about-awina.png" alt="About AWINA Group" className="w-full h-full object-cover rounded-t-[170px]" />
             </div>
           </div>
 
