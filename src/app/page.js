@@ -627,3 +627,138 @@ export default function Home() {
                       <div key={idx} className="flex items-center justify-between bg-white p-4 rounded-lg border border-[#E8E2D9]">
                         <div>
                           <p className="text-[#2C2623] text-xs font-semibold">{item.name}</p>
+                          <p className="text-[#990033] text-xs font-bold mt-1">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => changeQty(idx, -1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D9]">-</button>
+                          <span className="text-[#2C2623] text-xs font-semibold">{item.qty}</span>
+                          <button onClick={() => changeQty(idx, 1)} className="w-6 h-6 bg-[#FAF7F2] text-[#2C2623] rounded font-bold text-xs border border-[#E8E2D8]">+</button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t border-[#E8E2D9] pt-6 space-y-4">
+                {isOnlyStudioService ? (
+                  <div className="p-3 bg-[#E8E2D9]/40 rounded-lg text-xs text-[#2C2623] font-light">
+                    📷 <strong>Studio Photoshoot:</strong> Bebas Ongkir (Sesi Foto Langsung di Studio).
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1.5">Wilayah Pengiriman</label>
+                    <select 
+                      value={selectedArea} 
+                      onChange={(e) => setSelectedArea(e.target.value)}
+                      className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none">
+                      <option value="0">Pilih Area Pengiriman...</option>
+                      <option value="25000">Kota Sumbawa Besar (+Rp 25.000)</option>
+                    </select>
+                  </div>
+                )}
+
+                <textarea 
+                  value={notes} 
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Catatan / Ucapan khusus..." 
+                  className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none" rows="2" />
+
+                <div className="space-y-1.5 text-xs border-t border-[#E8E2D9] pt-4">
+                  <div className="flex justify-between text-[#665E58]"><span>Subtotal:</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
+                  <div className="flex justify-between text-[#665E58]">
+                    <span>Ongkir:</span>
+                    <span>{isOnlyStudioService ? 'Rp 0' : `Rp ${ongkir.toLocaleString('id-ID')}`}</span>
+                  </div>
+                  <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-2 border-t border-[#E8E2D9]">
+                    <span>Total:</span><span className="text-[#990033]">Rp {total.toLocaleString('id-ID')}</span>
+                  </div>
+                </div>
+
+                <button 
+                  onClick={handleCheckout}
+                  className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-4 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
+                  Checkout via WhatsApp 💬
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* MODAL GALERI VARIASI (BINGKAI MAHAR) */}
+      <AnimatePresence>
+        {detailProduct && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-[#FAF7F2] max-w-xl w-full rounded-2xl overflow-hidden border border-[#E8E2D9] shadow-2xl flex flex-col max-h-[90vh]">
+              
+              <div className="p-5 border-b border-[#E8E2D9] flex items-center justify-between bg-white">
+                <div>
+                  <span className="text-[10px] font-semibold text-[#990033] uppercase tracking-widest">{detailProduct.sub}</span>
+                  <h3 className="font-serif text-lg font-semibold text-[#2C2623]">{detailProduct.name}</h3>
+                </div>
+                <button onClick={() => setDetailProduct(null)} className="text-[#665E58] hover:text-[#2C2623] text-2xl font-light">&times;</button>
+              </div>
+
+              <div className="p-6 overflow-y-auto space-y-6">
+                <div className="h-64 rounded-xl bg-black overflow-hidden relative border border-[#E8E2D9]">
+                  <img 
+                    src={detailProduct.gallery[selectedVariant].img} 
+                    alt={detailProduct.gallery[selectedVariant].name} 
+                    className="w-full h-full object-cover" 
+                  />
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
+                    <p className="text-sm font-semibold">{detailProduct.gallery[selectedVariant].name}</p>
+                    <p className="text-xs text-gray-300 font-light mt-0.5">{detailProduct.gallery[selectedVariant].desc}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-wider font-semibold text-[#2C2623] mb-3">Pilih Model Mahar:</label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {detailProduct.gallery.map((variant, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setSelectedVariant(idx)}
+                        className={`p-2 rounded-lg border text-left transition ${
+                          selectedVariant === idx 
+                            ? 'border-[#990033] bg-[#990033]/5 ring-1 ring-[#990033]' 
+                            : 'border-[#E8E2D9] bg-white hover:border-[#2C2623]'
+                        }`}>
+                        <div className="h-14 rounded overflow-hidden mb-1.5 bg-[#FAF7F2]">
+                          <img src={variant.img} alt={variant.name} className="w-full h-full object-cover" />
+                        </div>
+                        <p className="text-[10px] font-semibold text-[#2C2623] truncate">{variant.name}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 border-t border-[#E8E2D9] bg-white flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-[#7A726B]">Harga Estimasi:</p>
+                  <p className="text-base font-bold text-[#990033]">Rp {detailProduct.price.toLocaleString('id-ID')}</p>
+                </div>
+                <button 
+                  onClick={() => addToCart(detailProduct, detailProduct.gallery[selectedVariant].name)}
+                  className="bg-[#990033] hover:bg-[#7A0029] text-white font-semibold px-6 py-3 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
+                  + Add Model to Bag
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </main>
+  );
+}
