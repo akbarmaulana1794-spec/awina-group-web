@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SUMBAWA_DISTRICTS } from '../sumbawaWilayah';
 
 const initialProducts = [
   // 1. FLORIST
@@ -151,20 +152,11 @@ const subCategoryMap = {
   studio: ['Semua', 'Mini Studio Session']
 };
 
-// DATA WILAYAH PENGIRIMAN SE-PULAU SUMBAWA
-const SHIPPING_ZONES = [
-  { id: 'sumbawa-kota', name: 'Kota Sumbawa Besar', price: 25000 },
-  { id: 'sumbawa-barat-tengah', name: 'Kab. Sumbawa (Alas, Utan, Rhee, Moyo, Lopok, Lape)', price: 45000 },
-  { id: 'sumbawa-timur-selatan', name: 'Kab. Sumbawa (Plampang, Empang, Tarano, Lunyuk)', price: 65000 },
-  { id: 'ksb', name: 'Kab. Sumbawa Barat / KSB (Taliwang, Maluk, Sekongkang, Jereweh)', price: 75000 },
-  { id: 'dompu', name: 'Kab. Dompu (Dompu Kota, Woja, Manggelewa, Kempo)', price: 95000 },
-  { id: 'bima', name: 'Kab. Bima & Kota Bima (Woha, Bolo, Sape, Rasanae, Mpunda)', price: 120000 },
-];
-
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selectedZoneId, setSelectedZoneId] = useState('');
+  const [selectedDistrictId, setSelectedDistrictId] = useState('');
+  const [selectedVillage, setSelectedVillage] = useState('');
   const [notes, setNotes] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [activeSubTab, setActiveSubTab] = useState('Semua');
@@ -226,16 +218,16 @@ export default function Home() {
   };
 
   const isOnlyStudioService = cart.length > 0 && cart.every((item) => item.category === 'studio');
-  const activeZone = SHIPPING_ZONES.find((z) => z.id === selectedZoneId);
+  const activeDistrict = SUMBAWA_DISTRICTS.find((d) => d.id === selectedDistrictId);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const ongkir = isOnlyStudioService ? 0 : (activeZone ? activeZone.price : 0);
+  const ongkir = isOnlyStudioService ? 0 : (activeDistrict ? activeDistrict.price : 0);
   const total = subtotal + ongkir;
 
   const handleCheckout = () => {
     if (cart.length === 0) return alert('Keranjang belanja masih kosong!');
-    if (!isOnlyStudioService && !activeZone) {
-      return alert('Silakan pilih wilayah pengiriman di Pulau Sumbawa terlebih dahulu!');
+    if (!isOnlyStudioService && (!activeDistrict || !selectedVillage)) {
+      return alert('Silakan pilih Kecamatan dan Kelurahan/Desa tujuan terlebih dahulu!');
     }
 
     let msg = `Halo *AWINA Group*, saya mau pesan produk:\n\n`;
@@ -246,7 +238,7 @@ export default function Home() {
     if (isOnlyStudioService) {
       msg += `\n📍 *Metode:* Sesi Foto di Studio (Bebas Ongkir)`;
     } else {
-      msg += `\n📍 *Wilayah Tujuan:* ${activeZone.name}`;
+      msg += `\n📍 *Tujuan:* ${selectedVillage}, ${activeDistrict.name} (Kab. Sumbawa)`;
     }
 
     msg += `\n📝 *Catatan:* ${notes || 'Tidak ada'}`;
@@ -333,7 +325,7 @@ export default function Home() {
             </h1>
 
             <p className="text-[#665E58] text-base md:text-lg mb-10 max-w-md font-light leading-relaxed">
-              Rangkaian bunga segar, studio foto sinematik, hantaran seserahan akrilik, dan karangan papan bunga dengan jangkauan pengiriman se-Pulau Sumbawa.
+              Rangkaian bunga segar, studio foto sinematik, hantaran seserahan akrilik, dan karangan papan bunga terpercaya se-Kabupaten Sumbawa.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -376,8 +368,8 @@ export default function Home() {
           </div>
           <div className="space-y-1">
             <div className="text-xl mb-1">🚚</div>
-            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Island-Wide Delivery</h4>
-            <p className="text-[#7A726B] text-xs font-light">Sumbawa, KSB, Dompu & Bima</p>
+            <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Reliable Delivery</h4>
+            <p className="text-[#7A726B] text-xs font-light">24 Kecamatan Kab. Sumbawa</p>
           </div>
           <div className="space-y-1">
             <div className="text-xl mb-1">🎁</div>
@@ -392,7 +384,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. ABOUT SECTION (TANPA BINGKAI GARIS PUTIH) */}
+      {/* 4. ABOUT SECTION */}
       <section id="about" className="py-28 px-6 md:px-8 max-w-7xl mx-auto">
         <div className="grid md:grid-cols-12 gap-16 items-center">
           
@@ -412,7 +404,7 @@ export default function Home() {
             </h2>
 
             <p className="text-[#665E58] text-base leading-relaxed font-light">
-              Berdiri sejak tahun 2016 di Sumbawa Besar, AWINA Group tumbuh sebagai wadah kreativitas seni floral, hantaran pernikahan eksklusif, karangan ucapan resmi, hingga layanan studio foto sinematik. Kini kami melayani pengiriman ke seluruh wilayah Pulau Sumbawa (Sumbawa, KSB, Dompu, hingga Bima).
+              Berdiri sejak tahun 2016 di Kabupaten Sumbawa, AWINA Group tumbuh sebagai wadah kreativitas seni floral, hantaran pernikahan eksklusif, karangan ucapan resmi, hingga layanan studio foto sinematik. Setiap karya dirancang dengan dedikasi tinggi untuk mengabadikan momen berhargamu.
             </p>
 
             <div className="pt-4">
@@ -545,7 +537,7 @@ export default function Home() {
               Flowers for <span className="italic font-serif text-[#FF99AA]">Every Mood</span>
             </h2>
             <p className="text-gray-300 text-sm md:text-base font-light max-w-md leading-relaxed">
-              Jelajahi rangkaian karya floral dan layanan studio estetik AWINA Group dengan pengiriman ke seluruh Pulau Sumbawa.
+              Jelajahi rangkaian karya floral dan layanan studio estetik AWINA Group khusus wilayah Sumbawa.
             </p>
             <div className="pt-2">
               <a 
@@ -576,7 +568,7 @@ export default function Home() {
               <span className="font-serif text-lg text-white font-semibold">AWINA Group</span>
             </div>
             <p className="text-gray-400 font-light leading-relaxed">
-              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Pulau Sumbawa sejak 2016.
+              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Sumbawa sejak 2016.
             </p>
           </div>
 
@@ -623,19 +615,19 @@ export default function Home() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-[#FAF7F2] w-full max-w-md h-full p-8 flex flex-col justify-between border-l border-[#E8E2D9] shadow-2xl">
+              className="bg-[#FAF7F2] w-full max-w-md h-full p-8 flex flex-col justify-between border-l border-[#E8E2D9] shadow-2xl overflow-y-auto">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#E8E2D9]">
                   <h3 className="font-serif text-xl font-semibold text-[#2C2623]">Shopping Bag</h3>
                   <button onClick={() => setIsCartOpen(false)} className="text-[#665E58] hover:text-[#2C2623] text-2xl font-light">&times;</button>
                 </div>
 
-                <div className="py-6 space-y-4 max-h-[42vh] overflow-y-auto">
+                <div className="py-5 space-y-3 max-h-[32vh] overflow-y-auto">
                   {cart.length === 0 ? (
                     <p className="text-[#7A726B] text-center py-8 text-sm font-light">Keranjang Anda masih kosong.</p>
                   ) : (
                     cart.map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between bg-white p-4 rounded-lg border border-[#E8E2D9]">
+                      <div key={idx} className="flex items-center justify-between bg-white p-3.5 rounded-lg border border-[#E8E2D9]">
                         <div>
                           <p className="text-[#2C2623] text-xs font-semibold">{item.name}</p>
                           <p className="text-[#990033] text-xs font-bold mt-1">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
@@ -651,50 +643,74 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="border-t border-[#E8E2D9] pt-5 space-y-4">
+              <div className="border-t border-[#E8E2D9] pt-4 space-y-3">
                 {isOnlyStudioService ? (
                   <div className="p-3 bg-[#E8E2D9]/40 rounded-lg text-xs text-[#2C2623] font-light">
                     📷 <strong>Studio Photoshoot:</strong> Bebas Ongkir (Sesi Foto Langsung di Studio).
                   </div>
                 ) : (
-                  <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1.5">
-                      Wilayah Pengiriman (Pulau Sumbawa)
-                    </label>
-                    <select 
-                      value={selectedZoneId} 
-                      onChange={(e) => setSelectedZoneId(e.target.value)}
-                      className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none">
-                      <option value="">Pilih Area Pengiriman...</option>
-                      {SHIPPING_ZONES.map((zone) => (
-                        <option key={zone.id} value={zone.id}>
-                          {zone.name} (+Rp {zone.price.toLocaleString('id-ID')})
-                        </option>
-                      ))}
-                    </select>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1">
+                        Kecamatan (Kab. Sumbawa)
+                      </label>
+                      <select 
+                        value={selectedDistrictId} 
+                        onChange={(e) => {
+                          setSelectedDistrictId(e.target.value);
+                          setSelectedVillage('');
+                        }}
+                        className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none">
+                        <option value="">-- Pilih Kecamatan --</option>
+                        {SUMBAWA_DISTRICTS.map((dist) => (
+                          <option key={dist.id} value={dist.id}>
+                            {dist.name} (+Rp {dist.price.toLocaleString('id-ID')})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {activeDistrict && (
+                      <div>
+                        <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1">
+                          Kelurahan / Desa
+                        </label>
+                        <select 
+                          value={selectedVillage} 
+                          onChange={(e) => setSelectedVillage(e.target.value)}
+                          className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none">
+                          <option value="">-- Pilih Kelurahan / Desa --</option>
+                          {activeDistrict.villages.map((vil, i) => (
+                            <option key={i} value={vil}>
+                              {vil}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
                 )}
 
                 <textarea 
                   value={notes} 
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Alamat lengkap & catatan ucapan..." 
-                  className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-3 outline-none" rows="2" />
+                  placeholder="Alamat jalan / patokan rumah & ucapan..." 
+                  className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none" rows="2" />
 
-                <div className="space-y-1.5 text-xs border-t border-[#E8E2D9] pt-4">
+                <div className="space-y-1 text-xs border-t border-[#E8E2D9] pt-3">
                   <div className="flex justify-between text-[#665E58]"><span>Subtotal:</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
                   <div className="flex justify-between text-[#665E58]">
                     <span>Ongkir:</span>
                     <span>{isOnlyStudioService ? 'Rp 0' : `Rp ${ongkir.toLocaleString('id-ID')}`}</span>
                   </div>
-                  <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-2 border-t border-[#E8E2D9]">
+                  <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-1.5 border-t border-[#E8E2D9]">
                     <span>Total:</span><span className="text-[#990033]">Rp {total.toLocaleString('id-ID')}</span>
                   </div>
                 </div>
 
                 <button 
                   onClick={handleCheckout}
-                  className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-4 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
+                  className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-3.5 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
                   Checkout via WhatsApp 💬
                 </button>
               </div>
