@@ -1,11 +1,121 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUMBAWA_DISTRICTS } from '../sumbawaWilayah';
 import { KSB_DISTRICTS } from '../ksbWilayah';
 
-const ALL_DISTRICTS = [...SUMBAWA_DISTRICTS, ...KSB_DISTRICTS];
+const REGENCIES = [
+  { id: 'sumbawa', name: 'Kabupaten Sumbawa', districts: SUMBAWA_DISTRICTS },
+  { id: 'ksb', name: 'Kabupaten Sumbawa Barat (KSB)', districts: KSB_DISTRICTS }
+];
+
+// Komponen Dropdown dengan Fitur Pencarian (Bisa Diketik + Ikon Search)
+function SearchableSelect({ label, placeholder, options, value, onChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapperRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const selectedOption = options.find((opt) => opt.value === value);
+  const filteredOptions = options.filter((opt) =>
+    opt.label.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className="relative" ref={wrapperRef}>
+      <label className="block text-[11px] uppercase tracking-wider text-[#665E58] font-medium mb-1">
+        {label}
+      </label>
+      <div className="relative flex items-center">
+        <svg
+          className="w-3.5 h-3.5 text-[#7A726B] absolute left-3 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"
+          />
+        </svg>
+        <input
+          type="text"
+          value={isOpen ? query : selectedOption ? selectedOption.label : ''}
+          placeholder={placeholder}
+          onFocus={() => {
+            setIsOpen(true);
+            setQuery('');
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
+          className="w-full bg-white border border-[#E8E2D9] focus:border-[#990033] text-[#2C2623] text-xs rounded-md pl-8 pr-8 py-2.5 outline-none transition"
+        />
+        {value && !isOpen ? (
+          <button
+            type="button"
+            onClick={() => {
+              onChange('');
+              setQuery('');
+            }}
+            className="absolute right-2.5 text-[#7A726B] hover:text-[#990033] text-sm font-bold"
+            title="Hapus pilihan"
+          >
+            &times;
+          </button>
+        ) : (
+          <svg
+            className="w-3.5 h-3.5 text-[#7A726B] absolute right-2.5 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        )}
+      </div>
+
+      {isOpen && (
+        <ul className="absolute z-50 mt-1 w-full bg-white border border-[#E8E2D9] rounded-md shadow-lg max-h-44 overflow-y-auto py-1 text-xs">
+          {filteredOptions.length === 0 ? (
+            <li className="px-3 py-2 text-[#7A726B] italic">Tidak ditemukan...</li>
+          ) : (
+            filteredOptions.map((opt) => (
+              <li
+                key={opt.value}
+                onClick={() => {
+                  onChange(opt.value);
+                  setQuery('');
+                  setIsOpen(false);
+                }}
+                className={`px-3 py-2 cursor-pointer transition ${
+                  value === opt.value
+                    ? 'bg-[#990033]/10 text-[#990033] font-semibold'
+                    : 'text-[#2C2623] hover:bg-[#FAF7F2]'
+                }`}
+              >
+                {opt.label}
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const initialProducts = [
   // 1. FLORIST
@@ -158,8 +268,12 @@ const subCategoryMap = {
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // State 3 Tingkat Alamat
+  const [selectedRegencyId, setSelectedRegencyId] = useState('');
   const [selectedDistrictId, setSelectedDistrictId] = useState('');
   const [selectedVillage, setSelectedVillage] = useState('');
+
   const [notes, setNotes] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [activeSubTab, setActiveSubTab] = useState('Semua');
@@ -185,7 +299,9 @@ export default function Home() {
     setCart((prev) => {
       const exist = prev.find((item) => item.id === itemToAdd.id && item.name === itemToAdd.name);
       if (exist) {
-        return prev.map((item) => (item.id === itemToAdd.id && item.name === itemToAdd.name ? { ...item, qty: item.qty + 1 } : item));
+        return prev.map((item) =>
+          item.id === itemToAdd.id && item.name === itemToAdd.name ? { ...item, qty: item.qty + 1 } : item
+        );
       }
       return [...prev, { ...itemToAdd, qty: 1 }];
     });
@@ -221,16 +337,23 @@ export default function Home() {
   };
 
   const isOnlyStudioService = cart.length > 0 && cart.every((item) => item.category === 'studio');
-  const activeDistrict = ALL_DISTRICTS.find((d) => d.id === selectedDistrictId);
+
+  const activeRegency = REGENCIES.find((r) => r.id === selectedRegencyId);
+  const availableDistricts = activeRegency ? activeRegency.districts : [];
+  const activeDistrict = availableDistricts.find((d) => d.id === selectedDistrictId);
+  const availableVillages = activeDistrict ? activeDistrict.villages : [];
+
+  const isAddressComplete = Boolean(activeRegency && activeDistrict && selectedVillage);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const ongkir = isOnlyStudioService ? 0 : (activeDistrict ? activeDistrict.price : 0);
+  // Ongkir baru muncul & dihitung setelah alamat lengkap (sampai Kelurahan/Desa) dipilih
+  const ongkir = isOnlyStudioService ? 0 : isAddressComplete ? activeDistrict.price : 0;
   const total = subtotal + ongkir;
 
   const handleCheckout = () => {
     if (cart.length === 0) return alert('Keranjang belanja masih kosong!');
-    if (!isOnlyStudioService && (!activeDistrict || !selectedVillage)) {
-      return alert('Silakan pilih Kecamatan dan Kelurahan/Desa tujuan terlebih dahulu!');
+    if (!isOnlyStudioService && !isAddressComplete) {
+      return alert('Silakan lengkapi pilihan Kabupaten, Kecamatan, dan Kelurahan/Desa terlebih dahulu!');
     }
 
     let msg = `Halo *AWINA Group*, saya mau pesan produk:\n\n`;
@@ -241,7 +364,7 @@ export default function Home() {
     if (isOnlyStudioService) {
       msg += `\n📍 *Metode:* Sesi Foto di Studio (Bebas Ongkir)`;
     } else {
-      msg += `\n📍 *Tujuan:* ${selectedVillage}, ${activeDistrict.name}`;
+      msg += `\n📍 *Tujuan:* ${selectedVillage}, ${activeDistrict.name}, ${activeRegency.name}`;
     }
 
     msg += `\n📝 *Catatan:* ${notes || 'Tidak ada'}`;
@@ -625,9 +748,12 @@ export default function Home() {
                   <button onClick={() => setIsCartOpen(false)} className="text-[#665E58] hover:text-[#2C2623] text-2xl font-light">&times;</button>
                 </div>
 
-                <div className="py-5 space-y-3 max-h-[32vh] overflow-y-auto">
+                <div className="py-5 space-y-3 max-h-[34vh] overflow-y-auto">
                   {cart.length === 0 ? (
-                    <p className="text-[#7A726B] text-center py-8 text-sm font-light">Keranjang Anda masih kosong.</p>
+                    <div className="text-center py-12 space-y-2">
+                      <p className="text-[#7A726B] text-sm font-light">Keranjang Anda masih kosong.</p>
+                      <p className="text-[11px] text-[#9A918A]">Pilih produk dari katalog untuk mulai memesan.</p>
+                    </div>
                   ) : (
                     cart.map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between bg-white p-3.5 rounded-lg border border-[#E8E2D9]">
@@ -646,77 +772,89 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="border-t border-[#E8E2D9] pt-4 space-y-3">
-                {isOnlyStudioService ? (
-                  <div className="p-3 bg-[#E8E2D9]/40 rounded-lg text-xs text-[#2C2623] font-light">
-                    📷 <strong>Studio Photoshoot:</strong> Bebas Ongkir (Sesi Foto Langsung di Studio).
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1">
-                        Kecamatan (Sumbawa & KSB)
-                      </label>
-                      <select 
-                        value={selectedDistrictId} 
-                        onChange={(e) => {
-                          setSelectedDistrictId(e.target.value);
+              {/* HANYA TAMPIL JIKA KERANJANG ADA ISI */}
+              {cart.length > 0 && (
+                <div className="border-t border-[#E8E2D9] pt-4 space-y-3">
+                  {isOnlyStudioService ? (
+                    <div className="p-3 bg-[#E8E2D9]/40 rounded-lg text-xs text-[#2C2623] font-light">
+                      📷 <strong>Studio Photoshoot:</strong> Bebas Ongkir (Sesi Foto Langsung di Studio).
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {/* TINGKAT 1: KABUPATEN */}
+                      <SearchableSelect
+                        label="1. Kabupaten"
+                        placeholder="Ketik / cari kabupaten..."
+                        options={REGENCIES.map((r) => ({ value: r.id, label: r.name }))}
+                        value={selectedRegencyId}
+                        onChange={(val) => {
+                          setSelectedRegencyId(val);
+                          setSelectedDistrictId('');
                           setSelectedVillage('');
                         }}
-                        className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none">
-                        <option value="">-- Pilih Kecamatan --</option>
-                        {ALL_DISTRICTS.map((dist) => (
-                          <option key={dist.id} value={dist.id}>
-                            {dist.name} (+Rp {dist.price.toLocaleString('id-ID')})
-                          </option>
-                        ))}
-                      </select>
+                      />
+
+                      {/* TINGKAT 2: KECAMATAN (TANPA HARGA ONGKIR) */}
+                      {activeRegency && (
+                        <SearchableSelect
+                          label="2. Kecamatan"
+                          placeholder="Ketik / cari kecamatan..."
+                          options={availableDistricts.map((d) => ({ value: d.id, label: d.name }))}
+                          value={selectedDistrictId}
+                          onChange={(val) => {
+                            setSelectedDistrictId(val);
+                            setSelectedVillage('');
+                          }}
+                        />
+                      )}
+
+                      {/* TINGKAT 3: KELURAHAN / DESA */}
+                      {activeDistrict && (
+                        <SearchableSelect
+                          label="3. Kelurahan / Desa"
+                          placeholder="Ketik / cari kelurahan atau desa..."
+                          options={availableVillages.map((v) => ({ value: v, label: v }))}
+                          value={selectedVillage}
+                          onChange={(val) => setSelectedVillage(val)}
+                        />
+                      )}
                     </div>
+                  )}
 
-                    {activeDistrict && (
-                      <div>
-                        <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1">
-                          Kelurahan / Desa
-                        </label>
-                        <select 
-                          value={selectedVillage} 
-                          onChange={(e) => setSelectedVillage(e.target.value)}
-                          className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none">
-                          <option value="">-- Pilih Kelurahan / Desa --</option>
-                          {activeDistrict.villages.map((vil, i) => (
-                            <option key={i} value={vil}>
-                              {vil}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  <textarea 
+                    value={notes} 
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Alamat jalan / patokan rumah & ucapan..." 
+                    className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none" rows="2" />
 
-                <textarea 
-                  value={notes} 
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Alamat jalan / patokan rumah & ucapan..." 
-                  className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none" rows="2" />
+                  <div className="space-y-1 text-xs border-t border-[#E8E2D9] pt-3">
+                    <div className="flex justify-between text-[#665E58]">
+                      <span>Subtotal:</span>
+                      <span>Rp {subtotal.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div className="flex justify-between text-[#665E58]">
+                      <span>Ongkir:</span>
+                      <span>
+                        {isOnlyStudioService
+                          ? 'Rp 0'
+                          : isAddressComplete
+                          ? `Rp ${ongkir.toLocaleString('id-ID')}`
+                          : '-'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-1.5 border-t border-[#E8E2D9]">
+                      <span>Total:</span>
+                      <span className="text-[#990033]">Rp {total.toLocaleString('id-ID')}</span>
+                    </div>
+                  </div>
 
-                <div className="space-y-1 text-xs border-t border-[#E8E2D9] pt-3">
-                  <div className="flex justify-between text-[#665E58]"><span>Subtotal:</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
-                  <div className="flex justify-between text-[#665E58]">
-                    <span>Ongkir:</span>
-                    <span>{isOnlyStudioService ? 'Rp 0' : `Rp ${ongkir.toLocaleString('id-ID')}`}</span>
-                  </div>
-                  <div className="flex justify-between text-[#2C2623] font-bold text-sm pt-1.5 border-t border-[#E8E2D9]">
-                    <span>Total:</span><span className="text-[#990033]">Rp {total.toLocaleString('id-ID')}</span>
-                  </div>
+                  <button 
+                    onClick={handleCheckout}
+                    className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-3.5 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
+                    Checkout via WhatsApp 💬
+                  </button>
                 </div>
-
-                <button 
-                  onClick={handleCheckout}
-                  className="w-full bg-[#990033] hover:bg-[#7A0029] text-white font-semibold py-3.5 rounded-sm text-xs uppercase tracking-widest transition shadow-sm">
-                  Checkout via WhatsApp 💬
-                </button>
-              </div>
+              )}
             </motion.div>
           </motion.div>
         )}
