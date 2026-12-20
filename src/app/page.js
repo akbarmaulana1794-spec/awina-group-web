@@ -16,11 +16,13 @@ const REGENCIES = [
   { id: 'kota-bima', name: 'Kota Bima', districts: KOTA_BIMA_DISTRICTS }
 ];
 
-// Komponen Dropdown dengan Fitur Pencarian (Bisa Diketik + Ikon Search)
+// Komponen Dropdown dengan Fitur Pencarian + Navigasi Keyboard (Panah Atas/Bawah, Enter, Tab, Esc)
 function SearchableSelect({ label, placeholder, options, value, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const wrapperRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -36,6 +38,63 @@ function SearchableSelect({ label, placeholder, options, value, onChange }) {
   const filteredOptions = options.filter((opt) =>
     opt.label.toLowerCase().includes(query.toLowerCase())
   );
+
+  // Reset highlight ke indeks 0 setiap kali kata kunci pencarian berubah
+  useEffect(() => {
+    setHighlightedIndex(0);
+  }, [query, isOpen]);
+
+  // Auto-scroll agar item yang sedang disorot panah atas/bawah tetap terlihat
+  useEffect(() => {
+    if (isOpen && listRef.current) {
+      const activeEl = listRef.current.children[highlightedIndex];
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }, [highlightedIndex, isOpen]);
+
+  const handleSelect = (optValue) => {
+    onChange(optValue);
+    setQuery('');
+    setIsOpen(false);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setHighlightedIndex(0);
+      } else {
+        setHighlightedIndex((prev) =>
+          prev < filteredOptions.length - 1 ? prev + 1 : 0
+        );
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setHighlightedIndex(filteredOptions.length - 1);
+      } else {
+        setHighlightedIndex((prev) =>
+          prev > 0 ? prev - 1 : filteredOptions.length - 1
+        );
+      }
+    } else if (e.key === 'Enter') {
+      if (isOpen && filteredOptions[highlightedIndex]) {
+        e.preventDefault();
+        handleSelect(filteredOptions[highlightedIndex].value);
+      }
+    } else if (e.key === 'Escape') {
+      setIsOpen(false);
+      setQuery('');
+    } else if (e.key === 'Tab') {
+      // Menutup dropdown saat berpindah kolom dengan Tab
+      setIsOpen(false);
+      setQuery('');
+    }
+  };
 
   return (
     <div className="relative" ref={wrapperRef}>
@@ -68,11 +127,13 @@ function SearchableSelect({ label, placeholder, options, value, onChange }) {
             setQuery(e.target.value);
             setIsOpen(true);
           }}
+          onKeyDown={handleKeyDown}
           className="w-full bg-white border border-[#E8E2D9] focus:border-[#990033] text-[#2C2623] text-xs rounded-md pl-8 pr-8 py-2.5 outline-none transition"
         />
         {value && !isOpen ? (
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => {
               onChange('');
               setQuery('');
@@ -95,27 +156,36 @@ function SearchableSelect({ label, placeholder, options, value, onChange }) {
       </div>
 
       {isOpen && (
-        <ul className="absolute z-50 mt-1 w-full bg-white border border-[#E8E2D9] rounded-md shadow-lg max-h-44 overflow-y-auto py-1 text-xs">
+        <ul
+          ref={listRef}
+          className="absolute z-50 mt-1 w-full bg-white border border-[#E8E2D9] rounded-md shadow-lg max-h-44 overflow-y-auto py-1 text-xs"
+        >
           {filteredOptions.length === 0 ? (
             <li className="px-3 py-2 text-[#7A726B] italic">Tidak ditemukan...</li>
           ) : (
-            filteredOptions.map((opt) => (
-              <li
-                key={opt.value}
-                onClick={() => {
-                  onChange(opt.value);
-                  setQuery('');
-                  setIsOpen(false);
-                }}
-                className={`px-3 py-2 cursor-pointer transition ${
-                  value === opt.value
-                    ? 'bg-[#990033]/10 text-[#990033] font-semibold'
-                    : 'text-[#2C2623] hover:bg-[#FAF7F2]'
-                }`}
-              >
-                {opt.label}
-              </li>
-            ))
+            filteredOptions.map((opt, idx) => {
+              const isHighlighted = idx === highlightedIndex;
+              const isSelected = value === opt.value;
+              return (
+                <li
+                  key={opt.value}
+                  onMouseEnter={() => setHighlightedIndex(idx)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    handleSelect(opt.value);
+                  }}
+                  className={`px-3 py-2 cursor-pointer transition ${
+                    isHighlighted
+                      ? 'bg-[#990033] text-white font-semibold'
+                      : isSelected
+                      ? 'bg-[#990033]/10 text-[#990033] font-semibold'
+                      : 'text-[#2C2623] hover:bg-[#FAF7F2]'
+                  }`}
+                >
+                  {opt.label}
+                </li>
+              );
+            })
           )}
         </ul>
       )}
@@ -449,7 +519,7 @@ export default function Home() {
           
           <div className="md:col-span-6 z-10">
             <p className="text-[11px] uppercase tracking-[0.3em] font-semibold text-[#990033] mb-4">
-              A Floral & Lifestyle Studio
+              A Floral &amp; Lifestyle Studio
             </p>
 
             <h1 className="text-5xl md:text-7xl font-serif text-[#2C2623] leading-[1.1] mb-6">
