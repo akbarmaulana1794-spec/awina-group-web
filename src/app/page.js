@@ -591,8 +591,12 @@ export default function Home() {
         <div className="grid md:grid-cols-12 gap-16 items-center">
           
           <div className="md:col-span-5 relative">
-            <div className="h-[420px] rounded-t-[180px] overflow-hidden">
-              <img src="/about-awina.png" alt="About AWINA Group" className="w-full h-full object-cover" />
+            <div className="rounded-t-[120px] overflow-hidden bg-[#F5F0E8] p-2">
+              <img
+                src="/about-awina.png"
+                alt="About AWINA Group"
+                className="w-full h-auto object-contain rounded-t-[112px]"
+              />
             </div>
           </div>
 
