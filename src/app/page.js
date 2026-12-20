@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUMBAWA_DISTRICTS } from '../sumbawaWilayah';
+import { KSB_DISTRICTS } from '../ksbWilayah';
+
+const ALL_DISTRICTS = [...SUMBAWA_DISTRICTS, ...KSB_DISTRICTS];
 
 const initialProducts = [
   // 1. FLORIST
@@ -218,7 +221,7 @@ export default function Home() {
   };
 
   const isOnlyStudioService = cart.length > 0 && cart.every((item) => item.category === 'studio');
-  const activeDistrict = SUMBAWA_DISTRICTS.find((d) => d.id === selectedDistrictId);
+  const activeDistrict = ALL_DISTRICTS.find((d) => d.id === selectedDistrictId);
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const ongkir = isOnlyStudioService ? 0 : (activeDistrict ? activeDistrict.price : 0);
@@ -238,7 +241,7 @@ export default function Home() {
     if (isOnlyStudioService) {
       msg += `\n📍 *Metode:* Sesi Foto di Studio (Bebas Ongkir)`;
     } else {
-      msg += `\n📍 *Tujuan:* ${selectedVillage}, ${activeDistrict.name} (Kab. Sumbawa)`;
+      msg += `\n📍 *Tujuan:* ${selectedVillage}, ${activeDistrict.name}`;
     }
 
     msg += `\n📝 *Catatan:* ${notes || 'Tidak ada'}`;
@@ -325,7 +328,7 @@ export default function Home() {
             </h1>
 
             <p className="text-[#665E58] text-base md:text-lg mb-10 max-w-md font-light leading-relaxed">
-              Rangkaian bunga segar, studio foto sinematik, hantaran seserahan akrilik, dan karangan papan bunga terpercaya se-Kabupaten Sumbawa.
+              Rangkaian bunga segar, studio foto sinematik, hantaran seserahan akrilik, dan karangan papan bunga terpercaya se-Pulau Sumbawa.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -369,7 +372,7 @@ export default function Home() {
           <div className="space-y-1">
             <div className="text-xl mb-1">🚚</div>
             <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Reliable Delivery</h4>
-            <p className="text-[#7A726B] text-xs font-light">24 Kecamatan Kab. Sumbawa</p>
+            <p className="text-[#7A726B] text-xs font-light">Kab. Sumbawa & KSB</p>
           </div>
           <div className="space-y-1">
             <div className="text-xl mb-1">🎁</div>
@@ -537,7 +540,7 @@ export default function Home() {
               Flowers for <span className="italic font-serif text-[#FF99AA]">Every Mood</span>
             </h2>
             <p className="text-gray-300 text-sm md:text-base font-light max-w-md leading-relaxed">
-              Jelajahi rangkaian karya floral dan layanan studio estetik AWINA Group khusus wilayah Sumbawa.
+              Jelajahi rangkaian karya floral dan layanan studio estetik AWINA Group dengan pengiriman ke seluruh Pulau Sumbawa.
             </p>
             <div className="pt-2">
               <a 
@@ -568,7 +571,7 @@ export default function Home() {
               <span className="font-serif text-lg text-white font-semibold">AWINA Group</span>
             </div>
             <p className="text-gray-400 font-light leading-relaxed">
-              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Sumbawa sejak 2016.
+              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Pulau Sumbawa sejak 2016.
             </p>
           </div>
 
@@ -652,7 +655,7 @@ export default function Home() {
                   <div className="space-y-3">
                     <div>
                       <label className="block text-xs uppercase tracking-wider text-[#665E58] font-medium mb-1">
-                        Kecamatan (Kab. Sumbawa)
+                        Kecamatan (Sumbawa & KSB)
                       </label>
                       <select 
                         value={selectedDistrictId} 
@@ -662,7 +665,7 @@ export default function Home() {
                         }}
                         className="w-full bg-white border border-[#E8E2D9] text-[#2C2623] text-xs rounded-md p-2.5 outline-none">
                         <option value="">-- Pilih Kecamatan --</option>
-                        {SUMBAWA_DISTRICTS.map((dist) => (
+                        {ALL_DISTRICTS.map((dist) => (
                           <option key={dist.id} value={dist.id}>
                             {dist.name} (+Rp {dist.price.toLocaleString('id-ID')})
                           </option>
