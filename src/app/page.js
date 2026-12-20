@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { SUMBAWA_DISTRICTS } from '../sumbawaWilayah';
 import { KSB_DISTRICTS } from '../ksbWilayah';
 import { DOMPU_DISTRICTS } from '../dompuWilayah';
@@ -499,7 +501,7 @@ export default function Home() {
           <div className="space-y-1">
             <div className="text-xl mb-1">🚚</div>
             <h4 className="font-serif text-sm font-semibold text-[#2C2623]">Reliable Delivery</h4>
-            <p className="text-[#7A726B] text-xs font-light">Kab. Sumbawa & KSB</p>
+            <p className="text-[#7A726B] text-xs font-light">Sumbawa, KSB, Dompu &amp; Bima</p>
           </div>
           <div className="space-y-1">
             <div className="text-xl mb-1">🎁</div>
@@ -698,7 +700,7 @@ export default function Home() {
               <span className="font-serif text-lg text-white font-semibold">AWINA Group</span>
             </div>
             <p className="text-gray-400 font-light leading-relaxed">
-              Layanan premium floral, studio foto, seserahan, & karangan ucapan se-Pulau Sumbawa sejak 2016.
+              Layanan premium floral, studio foto, seserahan, &amp; karangan ucapan se-Pulau Sumbawa sejak 2016.
             </p>
           </div>
 
@@ -787,8 +789,8 @@ export default function Home() {
                     <div className="space-y-3">
                       {/* TINGKAT 1: KABUPATEN */}
                       <SearchableSelect
-                        label="1. Kabupaten"
-                        placeholder="Ketik / cari kabupaten..."
+                        label="1. Kabupaten / Kota"
+                        placeholder="Ketik / cari kabupaten atau kota..."
                         options={REGENCIES.map((r) => ({ value: r.id, label: r.name }))}
                         value={selectedRegencyId}
                         onChange={(val) => {
