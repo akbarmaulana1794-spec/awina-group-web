@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { SUMBAWA_DISTRICTS } from '../sumbawaWilayah';
 import { KSB_DISTRICTS } from '../ksbWilayah';
+import { DOMPU_DISTRICTS } from '../dompuWilayah';
+import { BIMA_DISTRICTS } from '../bimaWilayah';
+import { KOTA_BIMA_DISTRICTS } from '../kotaBimaWilayah';
 
 const REGENCIES = [
   { id: 'sumbawa', name: 'Kabupaten Sumbawa', districts: SUMBAWA_DISTRICTS },
-  { id: 'ksb', name: 'Kabupaten Sumbawa Barat (KSB)', districts: KSB_DISTRICTS }
+  { id: 'ksb', name: 'Kabupaten Sumbawa Barat (KSB)', districts: KSB_DISTRICTS },
+  { id: 'dompu', name: 'Kabupaten Dompu', districts: DOMPU_DISTRICTS },
+  { id: 'bima', name: 'Kabupaten Bima', districts: BIMA_DISTRICTS },
+  { id: 'kota-bima', name: 'Kota Bima', districts: KOTA_BIMA_DISTRICTS }
 ];
 
 // Komponen Dropdown dengan Fitur Pencarian (Bisa Diketik + Ikon Search)
